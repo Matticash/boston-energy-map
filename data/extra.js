@@ -7,7 +7,7 @@ window.EXTRA_SITES = [
     name: "Seabrook Station",
     city: "Seabrook", state: "NH",
     type: "nuclear", stage: "operating", year: 1990,
-    mw: 1242,
+    mw: 1242, mwh: 10910165, mwhEst: false, // EIA-923 2025 net generation
     lat: 42.89917, lng: -70.84889,
     note: "New England's biggest single power plant. Nuclear (Seabrook plus Millstone in CT) makes about a quarter of the region's electricity.",
     sources: [
@@ -58,7 +58,7 @@ window.EXTRA_SITES = [
     name: "Logan Airport solar (Massport)",
     city: "East Boston", state: "MA",
     type: "solar", stage: "operating", year: null,
-    mw: 0.97,
+    mw: 0.97, mwh: 990, mwhEst: true, // Logan's share (970 of 1,080 kW) of Massport's 1,100+ MWh a year
     approx: true,
     lat: 42.3656, lng: -71.0096,
     note: "Seven arrays across the airport: Terminal A 277 kW, Terminal B garage 200 kW, Terminal C canopy 178 kW, Rental Car Center 121 kW, Terminal A satellite 93 kW, economy garage 81 kW, Terminal E solar glass 20 kW. Massport's sites make over 1,100 MWh a year in total.",
@@ -70,7 +70,7 @@ window.EXTRA_SITES = [
     name: "Boston Dedham Commerce Park rooftop solar",
     city: "Hyde Park (Boston)", state: "MA",
     type: "solar", stage: "operating", year: 2013,
-    mw: 0.978,
+    mw: 0.978, mwh: 1371, mwhEst: true, // 978 kW x 8,760 h x 16% (2025 capacity factor of mapped solar, EIA-923)
     approx: true,
     lat: 42.2395, lng: -71.1335,
     note: "Billed as Boston's largest rooftop array when it opened in 2013 (120,000 sq ft). Current status not confirmed since then.",

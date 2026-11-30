@@ -11,6 +11,9 @@ window.OUTSIDE = [
     where: "In the ocean about 15 miles south of Martha's Vineyard",
     note: "62 turbines. Reached full operation Oct 29, 2026. Sells its power to National Grid, Eversource and Unitil under 20-year contracts.",
     arrow: "↓",
+    // Not yet in EIA-923 (testing in 2025). Estimate: 804 MW x 8,760 h x 47.1%, the 2025
+    // capacity factor of South Fork Wind, the nearest modern offshore wind farm (EIA-923).
+    mwh: 3316000, mwhEst: true, mwhLabel: "based on South Fork Wind's 2025 output",
     badgeLat: 41.91, badgeLng: -70.55,
     // Real location: lease-area center (Wikipedia), export cable through
     // Nantucket Sound to Covell's Beach, Barnstable, then the onshore substation.
@@ -20,6 +23,7 @@ window.OUTSIDE = [
     sources: [
       "https://www.wbur.org/news/2026/11/06/vineyard-wind-fully-running-offshore-wind-massachusetts",
       "https://en.wikipedia.org/wiki/Vineyard_Wind",
+      "https://www.eia.gov/electricity/data/eia923/",
       "https://www.boem.gov/sites/default/files/documents/renewable-energy/state-activities/Vineyard-Wind-1-FEIS-Volume-1.pdf"
     ]
   },
@@ -32,6 +36,8 @@ window.OUTSIDE = [
     where: "A power line from the Québec border at Beattie Township to Lewiston, Maine",
     note: "Carries Hydro-Québec hydropower into New England. Began operating Jan 16, 2026. Flows stopped Jan 24 to 26 when Québec limited exports.",
     arrow: "↑",
+    // Contracted yearly amount approved by Massachusetts regulators in 2019 (Utility Dive).
+    mwh: 9554940, mwhEst: false, mwhLabel: "contracted amount",
     badgeLat: 42.85, badgeLng: -70.62,
     // Real location: HVDC line from the Quebec border at Beattie
     // Township, Maine, to the Merrill Road converter station in Lewiston.
@@ -42,6 +48,7 @@ window.OUTSIDE = [
     sources: [
 
       "https://www.eia.gov/todayinenergy/detail.php?id=67105",
+      "https://www.utilitydive.com/news/massachusetts-regulators-approve-states-largest-clean-energy-procurement/557752/",
       "https://en.wikipedia.org/wiki/New_England_Clean_Energy_Connect"
     ]
   }

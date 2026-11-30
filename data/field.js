@@ -8,7 +8,7 @@ window.FIELD_SITES = [
     name: "Newton North High School solar canopy",
     city: "Newtonville (Newton)", state: "MA",
     type: "solar", stage: "operating", year: null,
-    mw: null, outText: "about 354,000 kWh a year (design estimate)",
+    mw: null, outText: "parking-lot canopy", mwh: 354, mwhEst: true, // city design estimate, 354,392 kWh/yr
     whenText: "operating (scheduled to open 2020)",
     lat: 42.346953, lng: -71.206557,
     fieldSite: true,
@@ -47,7 +47,7 @@ window.FIELD_SITES = [
     name: "IBEW Local 103 wind turbine",
     city: "Dorchester (Boston)", state: "MA",
     type: "wind", stage: "operating", year: null,
-    mw: 0.1,
+    mw: 0.1, mwh: 134, mwhEst: true, // 100 kW x 8,760 h x 15.3% (2025 capacity factor of mapped wind, EIA-923)
     whenText: "operating",
     lat: 42.303552, lng: -71.053569,
     fieldSite: true,

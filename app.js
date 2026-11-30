@@ -212,14 +212,28 @@ const typeOf = (t) => TYPES[t] || { color: "#777", label: t };
 
 // Dot size grows with capacity (square root, so big sites don't swamp the map).
 // Geothermal heats buildings and has no MW figure, so it gets a fixed size.
-const dotRadius = (mw) => (mw == null ? 6 : Math.min(14, 3 + 1.6 * Math.sqrt(mw)));
+// Dot size = energy actually supplied in a year (MWh), not capacity.
+// Area grows with energy (radius ~ square root), so Seabrook's 10.9 million MWh
+// draws far bigger than a solar farm's few thousand.
+function energyOf(site) {
+  if (site.mwh !== undefined) return site.mwh;                    // hand-entered (extra/field/outside)
+  const g = (window.GENERATION || {})[`${site.eiaPlantCode}|${site.type}`];
+  return g ? g.mwh : null;
+}
+const energyEst = (site) => site.mwhEst ?? ((window.GENERATION || {})[`${site.eiaPlantCode}|${site.type}`]?.est || false);
+const radiusFor = (mwh) => Math.max(3.2, 3 + 0.24 * Math.sqrt(mwh / 1000));
+function dotRadius(site) {
+  const e = energyOf(site);
+  if (e == null || e <= 0) return site.type === "battery" ? 3.5 : 4.5; // storage, shut down, heat, research, grid
+  return radiusFor(e);
+}
 
 function dotStyle(site, hot) {
   const c = typeOf(site.type).color;
   const proposed = site.stage === "proposed";
   const retired = site.stage === "retired";
   return {
-    radius: dotRadius(site.mw) + (hot ? 2 : 0),
+    radius: dotRadius(site) + (hot ? 2 : 0),
     // White outline keeps dots readable on top of the shaded towns.
     color: hot ? "#111" : (proposed || retired ? c : "#ffffff"),
     weight: hot ? 2 : (retired ? 2.5 : proposed ? 1.5 : 1),
@@ -231,7 +245,7 @@ function dotStyle(site, hot) {
 
 // Biggest first, so small dots draw on top and stay hoverable.
 const sites = [...(window.SITES || []), ...(window.EXTRA_SITES || []), ...(window.FIELD_SITES || [])]
-  .sort((a, b) => (b.mw ?? 0) - (a.mw ?? 0));
+  .sort((a, b) => (energyOf(b) ?? 0) - (energyOf(a) ?? 0));
 const markers = sites.map((site) => {
   const marker = L.circleMarker([site.lat, site.lng], dotStyle(site, false)).addTo(map);
   return { site, marker, hot: false };
@@ -263,7 +277,7 @@ const outside = (window.OUTSIDE || []).map((src) => {
   }
   if (src.site) {
     site = L.circleMarker(src.site, {
-      radius: 14, color: "#ffffff", weight: 1.5, fillColor: color, fillOpacity: 0.9, interactive: false
+      radius: radiusFor(src.mwh), color: "#ffffff", weight: 1.5, fillColor: color, fillOpacity: 0.85, interactive: false
     }).addTo(map);
     L.marker(src.site, {
       interactive: false,
@@ -294,6 +308,7 @@ document.getElementById("legend").innerHTML =
   ).join("") +
   `<span class="key"><i class="hollow"></i>Planned</span>` +
   `<span class="key"><i class="retired"></i>Shut down</span>` +
+  `<span class="key size-note">Dot size = energy supplied in a year</span>` +
   `<span class="key"><b class="star">★</b>Class field site</span>`;
 
 document.getElementById("town-legend").innerHTML =
@@ -331,7 +346,7 @@ function update(latlng) {
 
   const inRange = [];
   for (const m of markers) {
-    const hit = near(m.site.lat, m.site.lng, dotRadius(m.site.mw));
+    const hit = near(m.site.lat, m.site.lng, dotRadius(m.site));
     if (hit !== m.hot) { m.marker.setStyle(dotStyle(m.site, hit)); m.hot = hit; }
     if (hit) inRange.push(m.site);
   }
@@ -343,6 +358,11 @@ function update(latlng) {
   renderPanel(inRange, outsideHit, townsOn() ? townAt(latlng) : null);
 }
 
+const fmtEnergy = (mwh, est) => {
+  if (mwh == null) return "";
+  const v = mwh >= 1e6 ? `${(mwh / 1e6).toFixed(1)} million MWh` : `${Math.round(mwh).toLocaleString("en-US")} MWh`;
+  return `${est ? "~" : ""}${v} a year${est ? " (est.)" : ""}`;
+};
 const fmtMW = (mw) => (mw >= 10 ? Math.round(mw) : mw >= 1 ? mw.toFixed(1) : mw.toFixed(2)) + " MW";
 // Output for one site: MW for power plants, buildings for geothermal heat.
 const fmtOut = (s) => s.outText ?? (s.mw == null ? `heats ~${s.buildings} buildings` : fmtMW(s.mw));
@@ -374,6 +394,7 @@ function renderPanel(inRange, outsideHit = [], town = null) {
     html += `<div class="site outside">
       <div class="name">${esc(src.name)}</div>
       <div class="meta">${esc(typeOf(src.type).label)} · ${fmtMW(src.mw)} · online ${src.year}</div>
+      <div class="meta energy">${fmtEnergy(src.mwh, src.mwhEst)}${src.mwhLabel ? " · " + esc(src.mwhLabel) : ""}</div>
       <div class="where">${esc(src.where)}</div>
       <div class="note">${esc(src.note)}</div>
     </div>`;
@@ -383,15 +404,16 @@ function renderPanel(inRange, outsideHit = [], town = null) {
     // Totals by type.
     const totals = {};
     for (const s of inRange) {
-      const t = (totals[s.type] ||= { n: 0, mw: 0 });
+      const t = (totals[s.type] ||= { n: 0, mwh: 0 });
       t.n += 1;
-      if (s.mw != null && s.stage !== "retired") t.mw += s.mw;
+      const e = energyOf(s);
+      if (e > 0) t.mwh += e;
     }
     html += '<div class="totals">' + Object.entries(totals)
-      .sort((a, b) => b[1].mw - a[1].mw)
+      .sort((a, b) => b[1].mwh - a[1].mwh)
       .map(([t, v]) => `<div class="row"><i style="background:${typeOf(t).color}"></i>
         <span>${typeOf(t).label}</span><span class="n">${v.n} site${v.n > 1 ? "s" : ""}</span>
-        <span class="mw">${v.mw ? fmtMW(v.mw) : "–"}</span></div>`).join("") + "</div>";
+        <span class="mw">${v.mwh ? fmtEnergy(v.mwh).replace(" a year", "/yr") : "–"}</span></div>`).join("") + "</div>";
 
     // The biggest few, by name.
     // Class field sites first, then the biggest.
@@ -399,6 +421,7 @@ function renderPanel(inRange, outsideHit = [], town = null) {
     html += top.map((s) => `<div class="site">
       <div class="name">${esc(s.name)}${s.fieldSite ? ' <span class="tag">★ Class field site</span>' : ""}</div>
       <div class="meta">${typeOf(s.type).label} · ${fmtOut(s)} · ${esc(s.city)}, ${s.state} · ${fmtWhen(s)}</div>
+      ${energyOf(s) > 0 ? `<div class="meta energy">${fmtEnergy(energyOf(s), energyEst(s))}</div>` : ""}
       ${s.note ? `<div class="note">${esc(s.note)}${s.approx ? " (Location approximate.)" : ""}</div>` : ""}
     </div>`).join("");
     if (inRange.length > top.length) {
