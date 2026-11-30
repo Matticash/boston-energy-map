@@ -203,7 +203,8 @@ const TYPES = {
   "geothermal":        { color: "#b5542b", label: "Geothermal" },
   "biomass":           { color: "#6b8e23", label: "Biomass" },
   "landfill gas":      { color: "#8d6e63", label: "Landfill gas" },
-  "battery":           { color: "#8e44ad", label: "Battery storage" }
+  "battery":           { color: "#8e44ad", label: "Battery storage" },
+  "grid":              { color: "#455a64", label: "Grid" }
 };
 const typeOf = (t) => TYPES[t] || { color: "#777", label: t };
 
@@ -227,12 +228,20 @@ function dotStyle(site, hot) {
 }
 
 // Biggest first, so small dots draw on top and stay hoverable.
-const sites = [...(window.SITES || []), ...(window.EXTRA_SITES || [])]
+const sites = [...(window.SITES || []), ...(window.EXTRA_SITES || []), ...(window.FIELD_SITES || [])]
   .sort((a, b) => (b.mw ?? 0) - (a.mw ?? 0));
 const markers = sites.map((site) => {
   const marker = L.circleMarker([site.lat, site.lng], dotStyle(site, false)).addTo(map);
   return { site, marker, hot: false };
 });
+
+// Class field sites get a star beside their dot.
+for (const site of sites.filter((s) => s.fieldSite)) {
+  L.marker([site.lat, site.lng], {
+    interactive: false,
+    icon: L.divIcon({ className: "field-star", html: "★", iconSize: [16, 16], iconAnchor: [-4, 14] })
+  }).addTo(map);
+}
 
 // Sources outside the map area: a badge on the edge pointing toward them.
 const outside = (window.OUTSIDE || []).map((src) => {
@@ -250,13 +259,14 @@ const outside = (window.OUTSIDE || []).map((src) => {
 
 // ---- Legend -------------------------------------------------------------
 
-const legendTypes = ["solar", "wind", "hydro", "nuclear", "geothermal", "biomass", "landfill gas", "battery"];
+const legendTypes = ["solar", "wind", "hydro", "nuclear", "geothermal", "biomass", "landfill gas", "battery", "grid"];
 document.getElementById("legend").innerHTML =
   legendTypes.map((t) =>
     `<span class="key"><i style="background:${typeOf(t).color}"></i>${typeOf(t).label}</span>`
   ).join("") +
   `<span class="key"><i class="hollow"></i>Planned</span>` +
-  `<span class="key"><i class="retired"></i>Shut down</span>`;
+  `<span class="key"><i class="retired"></i>Shut down</span>` +
+  `<span class="key"><b class="star">★</b>Class field site</span>`;
 
 document.getElementById("town-legend").innerHTML =
   `<label class="toggle"><input type="checkbox" id="town-toggle" checked> Small solar by town</label>
@@ -303,8 +313,9 @@ function update(latlng) {
 
 const fmtMW = (mw) => (mw >= 10 ? Math.round(mw) : mw >= 1 ? mw.toFixed(1) : mw.toFixed(2)) + " MW";
 // Output for one site: MW for power plants, buildings for geothermal heat.
-const fmtOut = (s) => (s.mw == null ? `heats ~${s.buildings} buildings` : fmtMW(s.mw));
+const fmtOut = (s) => s.outText ?? (s.mw == null ? `heats ~${s.buildings} buildings` : fmtMW(s.mw));
 function fmtWhen(s) {
+  if (s.whenText) return s.whenText;
   if (s.stage === "retired") return `shut down ${s.retired}`;
   if (s.stage === "proposed") return s.year ? `planned for ${s.year}` : "planned";
   return s.year ? `since ${s.year}` : "operating";
@@ -351,9 +362,10 @@ function renderPanel(inRange, outsideHit = [], town = null) {
         <span class="mw">${v.mw ? fmtMW(v.mw) : "–"}</span></div>`).join("") + "</div>";
 
     // The biggest few, by name.
-    const top = inRange.slice(0, 5);
+    // Class field sites first, then the biggest.
+    const top = [...inRange.filter((s) => s.fieldSite), ...inRange.filter((s) => !s.fieldSite)].slice(0, 5);
     html += top.map((s) => `<div class="site">
-      <div class="name">${esc(s.name)}</div>
+      <div class="name">${esc(s.name)}${s.fieldSite ? ' <span class="tag">★ Class field site</span>' : ""}</div>
       <div class="meta">${typeOf(s.type).label} · ${fmtOut(s)} · ${esc(s.city)}, ${s.state} · ${fmtWhen(s)}</div>
       ${s.note ? `<div class="note">${esc(s.note)}${s.approx ? " (Location approximate.)" : ""}</div>` : ""}
     </div>`).join("");
