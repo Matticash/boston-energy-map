@@ -19,12 +19,14 @@ const map = L.map("map", {
   // and make them blurry.
   zoomSnap: 1,
   maxZoom: 16,
-  maxBounds: STUDY_AREA.pad(0.05),
+  // Room to zoom out and see the far-away sources (Vineyard Wind, Quebec line).
+  maxBounds: L.latLngBounds([40.6, -73.2], [45.9, -68.8]),
   maxBoundsViscosity: 1.0
 });
 L.control.zoom({ position: "topright" }).addTo(map);
 map.fitBounds(STUDY_AREA);
-map.setMinZoom(map.getZoom()); // can't zoom out past the whole study area
+const FIT_ZOOM = map.getZoom();     // the whole study area
+map.setMinZoom(FIT_ZOOM - 2);       // two steps out shows the far-away sources
 
 const ATTRIBUTION = "Tiles &copy; Esri &mdash; Esri, HERE, Garmin, &copy; OpenStreetMap contributors";
 const ESRI = "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/";
@@ -138,7 +140,7 @@ function updateLabels() {
   for (const { place, marker } of placeMarkers) {
     const min = place.minZoom ?? 0;
     const max = place.maxZoom ?? 99;
-    if (z >= min && z <= max) placeLabels.addLayer(marker);
+    if (z >= FIT_ZOOM && z >= min && z <= max) placeLabels.addLayer(marker);
   }
 }
 map.on("zoomend", updateLabels);
@@ -245,17 +247,43 @@ for (const site of sites.filter((s) => s.fieldSite)) {
 
 // Sources outside the map area: a badge on the edge pointing toward them.
 const outside = (window.OUTSIDE || []).map((src) => {
+  const color = typeOf(src.type).color;
   const marker = L.marker([src.badgeLat, src.badgeLng], {
-    interactive: false,
     icon: L.divIcon({
       className: "edge-badge",
-      html: `<span style="border-color:${typeOf(src.type).color}">${src.arrow} ${src.name}</span>`,
+      html: `<span style="border-color:${color}">${src.arrow} ${src.name}</span>`,
       iconSize: [240, 24],
       iconAnchor: [120, 12]
     })
   }).addTo(map);
-  return { src, marker };
+  // Its real location: the route (cable or power line) and the source itself.
+  let route = null, site = null;
+  if (src.route) {
+    route = L.polyline(src.route, { color, weight: 3, dashArray: "6 5", opacity: 0.9, interactive: false }).addTo(map);
+  }
+  if (src.site) {
+    site = L.circleMarker(src.site, {
+      radius: 14, color: "#ffffff", weight: 1.5, fillColor: color, fillOpacity: 0.9, interactive: false
+    }).addTo(map);
+    L.marker(src.site, {
+      interactive: false,
+      icon: L.divIcon({ className: "place-label major", html: src.name, iconSize: [220, 20], iconAnchor: [110, -12] })
+    }).addTo(map);
+  }
+  // Clicking the edge badge zooms out to show where the power really comes from.
+  marker.on("click", () => {
+    const pts = [...(src.route || []), [42.36, -71.06]];
+    map.flyToBounds(L.latLngBounds(pts).pad(0.15), { duration: 1.2 });
+  });
+  return { src, marker, route, site };
 });
+
+// Zoomed out past the study area, the real locations show, so drop the edge badges.
+function syncBadges() {
+  const show = map.getZoom() >= FIT_ZOOM;
+  outside.forEach(({ marker }) => (show ? marker.addTo(map) : map.removeLayer(marker)));
+}
+map.on("zoomend", syncBadges);
 
 // ---- Legend -------------------------------------------------------------
 
@@ -307,7 +335,11 @@ function update(latlng) {
     if (hit !== m.hot) { m.marker.setStyle(dotStyle(m.site, hit)); m.hot = hit; }
     if (hit) inRange.push(m.site);
   }
-  const outsideHit = outside.filter(({ src }) => near(src.badgeLat, src.badgeLng, 40)).map((o) => o.src);
+  const outsideHit = outside.filter(({ src }) =>
+    near(src.badgeLat, src.badgeLng, 40) ||
+    (src.site && near(src.site[0], src.site[1], 14)) ||
+    (src.route || []).some(([la, ln]) => near(la, ln, 6))
+  ).map((o) => o.src);
   renderPanel(inRange, outsideHit, townsOn() ? townAt(latlng) : null);
 }
 
