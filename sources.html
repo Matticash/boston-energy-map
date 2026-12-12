@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sources and Methods | Boston Energy Map</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <style>
+    body { margin: 0; background: #fff; color: #1a1a1a; font: 400 16px/1.6 "Inter", -apple-system, "Segoe UI", sans-serif; }
+    main { max-width: 720px; margin: 0 auto; padding: 40px 20px 80px; }
+    a { color: #14695f; }
+    h1 { font-size: 30px; line-height: 1.2; margin: 16px 0 8px; }
+    h2 { font-size: 21px; margin: 40px 0 8px; }
+    h3 { font-size: 16px; margin: 20px 0 2px; }
+    p { margin: 0 0 10px; }
+    ol { padding-left: 26px; margin: 0; }
+    li { margin: 0 0 10px; }
+    li span { color: #5c5c5c; }
+  </style>
+</head>
+<body>
+<main>
+  <a href="./">Back to the map</a>
+  <h1>Sources and methods</h1>
+  <p>Where every number on the map comes from, and how far to trust it. Checked December 12, 2026.</p>
+  <h2>How the numbers work</h2>
+  <h3>Dot size</h3>
+  <p>Each dot is sized by the energy a site supplied in 2025, and keeps that size in every year it is open. Pilgrim uses 2018, its last full year. Batteries get a small fixed dot because they store energy instead of making it.</p>
+  <h3>Three figures are not measurements</h3>
+  <p>Vineyard Wind is an estimate: its 804 MW times the share of full output that South Fork Wind, a nearby offshore farm, reached in 2025 (47%). The Québec line is the amount in its contract, not what has arrived. Small solar is MassCEC&#x27;s estimate of what each system makes.</p>
+  <h3>Greater Boston&#x27;s demand</h3>
+  <p>This is ISO New England&#x27;s Northeast Massachusetts and Boston zone, which does not match the dashed box on the map exactly. It is what the grid has to deliver, after rooftop solar has already cut it.</p>
+  <h3>How far to trust the future</h3>
+  <p>2026 to 2035 is the grid operator&#x27;s official forecast. 2036 to 2045 is its long-range extension, and much less certain. These forecasts move: the 2024 edition expected ten-year growth of 17%, the 2025 edition 11%, and this one 9%. The grid operator cites slower expected adoption of EVs and heat pumps after government policy changes.</p>
+  <h3>Can clean power keep up?</h3>
+  <p>The bar compares only the clean sources on this map with all of New England&#x27;s demand, because they feed one shared grid. New England has other clean sources that are not on this map, such as the Millstone nuclear plant in Connecticut. Sources are counted at a full year&#x27;s output from the year they open. Small solar is left out of the bar because it is already subtracted from demand.</p>
+  <h3>Town estimates</h3>
+  <p>Future electricity for EVs and heat pumps is the Massachusetts forecast split by population. That probably overstates cities like Boston, where fewer people drive, and understates suburbs. Small solar after 2025 grows at the statewide forecast rate.</p>
+  <h3>Known gaps</h3>
+  <p>Trash-burning plants are left out. MassCEC&#x27;s list misses many solar systems installed from 2022 to 2024. New Hampshire and Rhode Island have no town data.</p>
+  <h2>Demand</h2>
+  <ol start="1">
+    <li>ISO New England. <a href="https://www.iso-ne.com/static-assets/documents/100035/forecast_data_2026.xlsx">2026 forecast data (spreadsheet)</a>. <span>Greater Boston and New England electricity use by year: 2004 to 2025 actual, 2026 to 2045 forecast, split into base use, EVs, heat pumps, data centers and rooftop solar.</span></li>
+    <li>ISO New England. <a href="https://www.iso-ne.com/static-assets/documents/100035/2026_celt.xlsx">2026 CELT Report</a>. <span>The official 2026 to 2035 forecast, including Massachusetts totals for EVs, heating and rooftop solar.</span></li>
+    <li>ISO Newswire. <a href="https://isonewswire.com/2026/05/01/iso-ne-forecast-shows-steady-increase-in-regional-electricity-use-through-2035/">Forecast shows steady increase in regional electricity use through 2035</a>. <span>May 1, 2026. Cross-check of the headline forecast.</span></li>
+    <li>Utility Dive. <a href="https://www.utilitydive.com/news/iso-new-england-trims-10-year-forecast-on-electrification-policy/819169/">ISO New England trims 10-year forecast</a>. <span>May 4, 2026. Cross-check, and why this forecast is lower than past ones.</span></li>
+    <li>ISO Newswire. <a href="https://isonewswire.com/2026/05/18/iso-ne-establishes-forecast-framework-for-data-centers-other-large-loads/">Forecast framework for data centers and other large loads</a>. <span>May 18, 2026. Only two large projects in formal study across New England.</span></li>
+    <li>New Project Media. <a href="https://newprojectmedia.com/origination-iso-ne-debut-large-load-forecast-shows-dearth-of-data-center-projects/">ISO-NE debut large-load forecast</a>. <span>Identifies the Boston-zone project as an unnamed 200 MW data center.</span></li>
+    <li>ISO New England. <a href="https://www.iso-ne.com/about/key-stats/electricity-use">Electricity use: key stats</a>. <span>Why demand fell after 2005: mainly energy efficiency, plus rooftop solar.</span></li>
+    <li>Mass Save. <a href="https://www.masssave.com/en/about-us/2025-annual-impact-report/town-by-town-data">Town-by-town data, 2024</a>. <span>Home electricity use in each town. Homes only, no businesses. Towns with their own utility are not reported.</span></li>
+    <li>U.S. EIA. <a href="https://www.eia.gov/electricity/sales_revenue_price/pdf/table_5A.pdf">Table 5.A, 2024: average monthly residential bill</a>. <span>The average Massachusetts home uses 570 kWh a month (6,840 a year), used for every &quot;homes&quot; figure.</span></li>
+    <li>U.S. EIA. <a href="https://www.eia.gov/electricity/state/massachusetts/state_tables.php">Massachusetts electricity profile, 2024</a>. <span>Pilgrim&#x27;s yearly output, and statewide sales and small solar used as cross-checks.</span></li>
+  </ol>
+  <h2>Supply</h2>
+  <ol start="11">
+    <li>U.S. EIA. <a href="https://www.eia.gov/electricity/data/eia860/">Form EIA-860, 2025</a>. <span>Location, capacity and start year of every plant of 1 MW or more.</span></li>
+    <li>U.S. EIA. <a href="https://www.eia.gov/electricity/data/eia923/">Form EIA-923, 2025</a>. <span>Energy each plant actually supplied in 2025, which sets the dot sizes.</span></li>
+    <li>MassCEC. <a href="https://www.masscec.com/production-tracking-system-pts">Solar PV systems in Massachusetts, Jan 2025</a>. <span>Every registered solar system by town, size and install date.</span></li>
+    <li>ISO New England. <a href="https://www.iso-ne.com/about/key-stats/resource-mix">Resource mix, 2025</a>. <span>Natural gas at 51% and nuclear at 23% of the electricity New England used.</span></li>
+    <li>U.S. EIA. <a href="https://www.eia.gov/todayinenergy/detail.php?id=67105">New transmission line connecting Hydro-Québec to ISO-NE</a>. <span>Jan 30, 2026. Québec line size, start date and January interruption.</span></li>
+    <li>Utility Dive. <a href="https://www.utilitydive.com/news/massachusetts-regulators-approve-states-largest-clean-energy-procurement/557752/">Regulators approve state&#x27;s largest clean energy procurement</a>. <span>June 27, 2019. 9,554,940 MWh a year contracted from Hydro-Québec.</span></li>
+    <li>WBUR. <a href="https://www.wbur.org/news/2026/11/06/vineyard-wind-fully-running-offshore-wind-massachusetts">Vineyard Wind is fully up and running</a>. <span>Nov 6, 2026.</span></li>
+    <li>CBS News / AP. <a href="https://www.cbsnews.com/boston/news/pilgrim-nuclear-power-plant-plymouth-massachusetts">Pilgrim shutdown ends nuclear power era in Massachusetts</a>. <span>May 31, 2019.</span></li>
+    <li>Eversource. <a href="https://www.eversource.com/residential/about/transmission-distribution/projects/massachusetts-projects/geothermal-pilot-project">Geothermal pilot project updates</a>. <span>Framingham network.</span></li>
+    <li>WBUR. <a href="https://www.wbur.org/news/2024/03/08/networked-geothermal-eversource-framingham-pilot-project-decarbonization">A project in Mass. tests a future for gas utilities without fossil fuels</a>. <span>March 8, 2024. Framingham network.</span></li>
+    <li>Utility Dive. <a href="https://www.utilitydive.com/news/boston-first-networked-geothermal-electrify-public-housing-national-grid/707237/">Boston&#x27;s first networked geothermal project</a>. <span>Feb 12, 2024. Franklin Field.</span></li>
+    <li>Massport. <a href="https://www.massport.com/environment/roadmap-to-net-zero/solar-photovoltaics">Net Zero: solar photovoltaics</a>. <span>Aug 2025. Logan Airport solar.</span></li>
+    <li>BPDA. <a href="https://www.bostonplans.org/news-calendar/news-updates/2013/05/16/bostons-largest-rooftop-solar-array-debuts">Boston&#x27;s largest rooftop solar array debuts</a>. <span>May 16, 2013.</span></li>
+    <li>American Public Power Association. <a href="https://www.publicpower.org/periodical/article/operationally-challenged-hull-wind-ii-turbine-taken-down">Hull Wind II turbine taken down</a>. <span>Dec 15, 2025. Both Hull turbines.</span></li>
+    <li>Mass Civics. <a href="https://masscivics.com/hull/">Hull</a>. <span>Hull Wind I as the East Coast&#x27;s first commercial-scale turbine.</span></li>
+    <li>Wikipedia. <a href="https://en.wikipedia.org/wiki/Vineyard_Wind">Vineyard Wind; Quebec – New England Transmission; Pilgrim Nuclear Power Station</a>. <span>Vineyard Wind&#x27;s location and 804 MW size, the Québec line&#x27;s endpoints, Pilgrim&#x27;s opening date.</span></li>
+  </ol>
+  <h2>Class field sites</h2>
+  <ol start="27">
+    <li>Course materials. Site Guide: 6 Greater Boston Locations. <span>Addresses and GPS points.</span></li>
+    <li>City of Newton. <a href="https://apps2.newtonma.gov/apps/Friday%20Packet%20Archives/2020/02-14-20%20Friday%20Packet/02-05-2020%20Public%20Facilities%20Committee%20Report%20.pdf">Public Facilities Committee report, Feb 5, 2020</a>. <span>Newton North solar canopy.</span></li>
+    <li>City of Newton. <a href="https://apps2.newtonma.gov/apps/Friday%20Packet%20Archives/2016/04-01-16%20Friday%20Packet/04-01-16%20Solar%20for%20Library%20Information.pdf">Summary of Newton&#x27;s solar development, 2016</a>. <span>Newton North rooftop array.</span></li>
+    <li>Charles River Watershed Association. <a href="https://www.crwa.org/watertown-dam">Watertown Dam</a>.</li>
+    <li>Boston University. <a href="https://www.bu.edu/articles/2022/bu-unveils-center-for-computing-data-sciences/">BU unveils Center for Computing &amp; Data Sciences</a>. <span>Dec 2022.</span></li>
+    <li>The Wind Power. <a href="https://www.thewindpower.net/windfarm_en_2997_ibew-local-103.php">IBEW Local 103</a>.</li>
+    <li>MIT Nuclear Reactor Laboratory. <a href="https://nrl.mit.edu/about">About the reactor</a>.</li>
+    <li>State Electric. <a href="https://stateelectricllc.com/portfolio/eversource-electric-ave-station-315-gis-substation/">Eversource Station 315</a>. <span>Completed 2016.</span></li>
+  </ol>
+  <h2>Map</h2>
+  <ol start="35">
+    <li>MassGIS. <a href="https://www.mass.gov/info-details/massgis-data-municipalities">Municipalities</a>. <span>Town boundaries and 2020 population.</span></li>
+    <li>Esri, HERE, Garmin, OpenStreetMap contributors. <a href="https://www.openstreetmap.org/copyright">Base map</a>.</li>
+  </ol>
+</main>
+</body>
+</html>

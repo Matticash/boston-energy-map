@@ -9,7 +9,7 @@ window.EXTRA_SITES = [
     type: "nuclear", stage: "operating", year: 1990,
     mw: 1242, mwh: 10910165, mwhEst: false, // EIA-923 2025 net generation
     lat: 42.89917, lng: -70.84889,
-    note: "New England's biggest single power plant. Nuclear (Seabrook plus Millstone in CT) makes about a quarter of the region's electricity.",
+    note: "The biggest power source on this map. Nuclear (Seabrook plus the larger Millstone in Connecticut) supplies about a quarter of the electricity New England uses.",
     sources: [
       "https://www.eia.gov/electricity/data/eia860/",
       "https://www.iso-ne.com/about/key-stats/resource-mix"
@@ -19,11 +19,12 @@ window.EXTRA_SITES = [
     name: "Pilgrim Nuclear Power Station",
     city: "Plymouth", state: "MA",
     type: "nuclear", stage: "retired", year: 1972, retired: 2019,
-    mw: 680,
+    mw: 680, mwh: 4441563, mwhEst: false, // 2018, its last full year: EIA Massachusetts profile, Table 5 (nuclear)
     lat: 41.9447, lng: -70.5786,
-    note: "Massachusetts' only nuclear plant. Shut down May 31, 2019, and now being decommissioned; spent fuel is still stored on site.",
+    note: "Massachusetts' last nuclear plant. It made 4.4 million MWh in 2018, its last full year. Shut down May 31, 2019, and now being decommissioned; spent fuel is still stored on site.",
     sources: [
       "https://www.cbsnews.com/boston/news/pilgrim-nuclear-power-plant-plymouth-massachusetts",
+      "https://www.eia.gov/electricity/state/massachusetts/state_tables.php",
       "https://en.wikipedia.org/wiki/Pilgrim_Nuclear_Power_Plant"
     ]
   },

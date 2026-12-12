@@ -4,32 +4,66 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Boston Energy Map</title>
+  <meta name="description" content="Where Greater Boston's clean power comes from, and whether it can keep up with demand through 2045.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-  <link rel="stylesheet" href="style.css?v=14">
+  <link rel="stylesheet" href="style.css?v=15">
 </head>
 <body>
   <div id="map"></div>
 
   <aside id="panel">
     <h1>Boston Energy Map</h1>
-    <p class="sub">Move your mouse over the map to see what's nearby.</p>
-    <div id="legend"></div>
-    <div id="town-legend"></div>
+    <p class="sub">Move your mouse over the map to see what's nearby. Click a spot to keep it on screen while you change the year.</p>
+    <label class="town-menu" for="town-mode">Town shading</label>
+    <select id="town-mode"></select>
+    <div id="town-ramp"></div>
+    <details id="legend-box" open>
+      <summary>What the dots mean</summary>
+      <div id="legend"></div>
+    </details>
     <div id="nearby">
       <p class="empty">Nothing in range.</p>
     </div>
+    <p class="credit"><a href="sources.html">Sources and methods</a></p>
   </aside>
 
+  <section id="dock" aria-label="Year and electricity demand">
+    <div class="time">
+      <button id="play" type="button" aria-label="Play through the years">▶</button>
+      <input id="year" type="range" step="1" aria-label="Year">
+      <div class="year-out"><b id="year-label">2026</b><span id="year-kind"></span></div>
+    </div>
+    <div class="cols">
+      <div class="col story" aria-live="polite">
+        <h2 id="story-head"></h2>
+        <p id="story-body"></p>
+      </div>
+      <div class="col demand">
+        <h3>Electricity Greater Boston needs</h3>
+        <p class="big"><b id="demand-value"></b> <span id="demand-change"></span></p>
+        <div id="demand-chart"></div>
+      </div>
+      <div class="col supply">
+        <h3>Can clean power keep up?</h3>
+        <p class="share">The clean sources on this map can cover <b id="supply-share"></b> of New England's demand. <span id="supply-text"></span></p>
+        <div class="bar-track"><div id="supply-bar"></div></div>
+        <div id="supply-key"></div>
+        <p class="context">Natural gas still made 51% of New England's electricity in 2025.</p>
+      </div>
+    </div>
+  </section>
+
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="data/sites.js?v=14"></script>
-  <script src="data/generation.js?v=14"></script>
-  <script src="data/outside.js?v=14"></script>
-  <script src="data/extra.js?v=14"></script>
-  <script src="data/towns.js?v=14"></script>
-  <script src="data/field.js?v=14"></script>
-  <script src="app.js?v=14"></script>
+  <script src="data/demand.js?v=15"></script>
+  <script src="data/sites.js?v=15"></script>
+  <script src="data/generation.js?v=15"></script>
+  <script src="data/outside.js?v=15"></script>
+  <script src="data/extra.js?v=15"></script>
+  <script src="data/towns.js?v=15"></script>
+  <script src="data/field.js?v=15"></script>
+  <script src="app.js?v=15"></script>
 </body>
 </html>

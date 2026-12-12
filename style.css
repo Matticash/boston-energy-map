@@ -131,27 +131,131 @@ html, body {
   color: #6b6b6b;
 }
 
-/* Leave the bottom free for the future year slider. */
-.leaflet-control-zoom { margin-top: 16px !important; }
+.leaflet-left .leaflet-control-zoom { margin: 16px 0 0 332px; }
 
-/* Small-solar-by-town toggle and color ramp. */
-#town-legend { margin: -4px 0 12px; font-size: 12px; color: var(--muted); }
-#town-legend .toggle { display: flex; align-items: center; gap: 6px; color: var(--text); font-weight: 500; cursor: pointer; }
-#town-legend .ramp { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; margin-top: 4px; }
-#town-legend .ramp span { display: inline-flex; align-items: center; gap: 4px; }
-#town-legend .ramp i { display: inline-block; width: 14px; height: 10px; border: 1px solid #e2e2e2; }
-#town-legend em { font-style: normal; }
-.town { padding: 0 0 8px; font-size: 14px; }
-.town .name { font-weight: 600; }
-.town .meta { color: var(--muted); font-size: 12px; }
-.town .note { color: var(--muted); font-size: 12px; margin-top: 2px; }
+/* Town shading menu and color ramp. */
+.town-menu { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; }
+#town-mode {
+  width: 100%;
+  padding: 6px 8px;
+  font: 500 13px "Inter", sans-serif;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid #cfcfcf;
+  border-radius: 6px;
+}
+#town-ramp { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; margin: 6px 0 10px; font-size: 12px; color: var(--muted); }
+#town-ramp span { display: inline-flex; align-items: center; gap: 4px; }
+#town-ramp i { display: inline-block; width: 14px; height: 10px; border: 1px solid #dcdcdc; }
+#town-ramp em { font-style: normal; }
+#town-ramp .nodata { width: 100%; }
+#town-ramp .nodata i { background: rgba(158, 158, 158, 0.3); }
+
+#legend-box summary { font-size: 12px; font-weight: 600; cursor: pointer; margin-bottom: 6px; }
+#legend b.star { color: #c62828; font-size: 12px; }
+#legend .size-note { width: 100%; }
+
+.town { padding: 10px 0 8px; border-top: 1px solid var(--border); font-size: 14px; }
+.town .name { font-weight: 600; margin-bottom: 2px; }
+.town .line { font-size: 13px; line-height: 1.45; }
+.town .note { color: var(--muted); font-size: 12px; margin-top: 4px; line-height: 1.4; }
+.totals { padding-top: 8px; border-top: 1px solid var(--border); }
 
 /* Class field sites. */
 .field-star { background: none; border: none; color: #c62828; font-size: 15px; line-height: 16px;
   text-shadow: 0 0 2px #fff, 0 0 2px #fff; pointer-events: none; }
-#legend b.star { color: #c62828; font-size: 12px; }
 .site .tag { font-size: 11px; font-weight: 600; color: #c62828; white-space: nowrap; }
-
-/* Energy line and size note. */
 .site .energy { color: #1f2328; font-weight: 500; }
-#legend .size-note { width: 100%; font-style: italic; }
+
+.credit { margin: 10px 0 0; font-size: 12px; }
+.credit a { color: #14695f; }
+
+/* Year slider, demand chart and supply bar. */
+#dock {
+  position: absolute;
+  left: 332px;
+  right: 16px;
+  bottom: 24px;
+  z-index: 1000;
+  padding: 10px 16px 12px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+}
+#dock .time { display: flex; align-items: center; gap: 12px; }
+#play {
+  flex: none;
+  width: 32px; height: 32px;
+  font-size: 12px; line-height: 1;
+  color: #fff; background: var(--accent);
+  border: none; border-radius: 50%;
+  cursor: pointer;
+}
+#play:hover { background: #17704a; }
+#play:focus-visible, #year:focus-visible, #town-mode:focus-visible { outline: 2px solid #1f8a5b; outline-offset: 2px; }
+#year { flex: 1; min-width: 0; height: 28px; accent-color: var(--accent); cursor: pointer; }
+.year-out { flex: none; width: 150px; text-align: right; white-space: nowrap; }
+.year-out b { font-size: 22px; font-variant-numeric: tabular-nums; }
+.year-out span { display: block; font-size: 11px; color: var(--muted); margin-top: -2px; }
+
+#dock .cols { display: grid; grid-template-columns: 0.85fr 1.1fr 1.05fr; gap: 24px; margin-top: 6px; }
+#dock h2 { margin: 0 0 3px; font-size: 16px; line-height: 1.25; }
+#dock h3 { margin: 0; font-size: 12px; font-weight: 600; color: var(--muted); }
+#dock h3 b { color: var(--text); font-variant-numeric: tabular-nums; }
+#dock p { margin: 0; font-size: 12.5px; line-height: 1.4; color: #444; }
+#demand-change { color: #b03a4a; font-weight: 600; }
+#demand-chart svg { display: block; width: 100%; height: auto; max-height: 96px; }
+#demand-chart text { font: 500 8.5px "Inter", sans-serif; fill: #777; }
+#dock .big b { font-size: 18px; color: var(--text); font-variant-numeric: tabular-nums; }
+#dock .share b { color: var(--text); font-size: 15px; font-variant-numeric: tabular-nums; }
+#dock .context { margin-top: 6px; color: var(--muted); font-size: 12px; }
+.bar-track { height: 14px; margin: 4px 0; }
+#supply-bar { display: flex; height: 100%; background: #dcdfe1; border-radius: 3px; overflow: hidden; transition: width 0.25s; }
+#supply-bar i { display: block; height: 100%; flex: none; }
+#supply-key { display: flex; flex-wrap: wrap; gap: 2px 10px; margin-top: 3px; font-size: 11px; color: var(--muted); }
+#supply-key span { display: inline-flex; align-items: center; gap: 4px; }
+#supply-key i { width: 8px; height: 8px; border-radius: 50%; }
+
+/* Wide screens: the slider runs along the bottom and the charts sit in a column
+   on the right, so nothing covers the study area. */
+@media (min-width: 1200px) {
+  #dock { display: contents; }
+  #dock .time, #dock .cols {
+    position: absolute;
+    z-index: 1000;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+  }
+  #dock .time { left: 332px; right: 372px; bottom: 24px; padding: 8px 14px; }
+  #dock .cols {
+    top: 16px; right: 16px;
+    width: 340px;
+    max-height: calc(100% - 56px);
+    overflow-y: auto;
+    margin: 0;
+    padding: 16px;
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  #dock .story { min-height: 92px; }
+  #dock h2 { font-size: 18px; }
+  #dock p { font-size: 13px; }
+  #demand-chart { margin-top: 4px; }
+  #demand-chart svg { max-height: none; }
+  .year-out { width: 130px; }
+}
+
+/* Phones and narrow windows: panel on top, slider along the bottom. */
+@media (max-width: 899px) {
+  #panel { top: 8px; left: 8px; right: 8px; width: auto; max-width: none; max-height: 40vh; padding: 12px; }
+  #panel .sub { display: none; }
+  #dock { left: 8px; right: 8px; bottom: 20px; padding: 8px 12px 10px; }
+  #dock .cols { grid-template-columns: 1fr; gap: 6px; }
+  #dock .demand #demand-chart, #supply-key, #supply-text, #dock .context { display: none; }
+  #dock h2 { font-size: 14px; }
+  .year-out { width: 110px; }
+  .leaflet-control-zoom { display: none; }
+}
