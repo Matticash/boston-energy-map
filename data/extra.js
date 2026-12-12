@@ -18,7 +18,7 @@ window.EXTRA_SITES = [
   {
     name: "Pilgrim Nuclear Power Station",
     city: "Plymouth", state: "MA",
-    type: "nuclear", stage: "retired", year: 1972, retired: 2019,
+    type: "nuclear", stage: "retired", year: 1972, retired: 2019, retiredMonth: 6,   // closed May 31
     mw: 680, mwh: 4441563, mwhEst: false, // 2018, its last full year: EIA Massachusetts profile, Table 5 (nuclear)
     lat: 41.9447, lng: -70.5786,
     note: "Massachusetts' last nuclear plant. It made 4.4 million MWh in 2018, its last full year. Shut down May 31, 2019, and now being decommissioned; spent fuel is still stored on site.",
@@ -58,7 +58,8 @@ window.EXTRA_SITES = [
   {
     name: "Logan Airport solar (Massport)",
     city: "East Boston", state: "MA",
-    type: "solar", stage: "operating", year: null,
+    type: "solar", stage: "operating", year: 2015,
+    whenText: "added bit by bit for over a decade",   // Massport gives no dates per array
     mw: 0.97, mwh: 990, mwhEst: true, // Logan's share (970 of 1,080 kW) of Massport's 1,100+ MWh a year
     approx: true,
     lat: 42.3656, lng: -71.0096,
@@ -70,7 +71,7 @@ window.EXTRA_SITES = [
   {
     name: "Boston Dedham Commerce Park rooftop solar",
     city: "Hyde Park (Boston)", state: "MA",
-    type: "solar", stage: "operating", year: 2013,
+    type: "solar", stage: "operating", year: 2013, month: 5,
     mw: 0.978, mwh: 1371, mwhEst: true, // 978 kW x 8,760 h x 16% (2025 capacity factor of mapped solar, EIA-923)
     approx: true,
     lat: 42.2395, lng: -71.1335,
@@ -82,7 +83,7 @@ window.EXTRA_SITES = [
   {
     name: "Hull Wind I",
     city: "Hull", state: "MA",
-    type: "wind", stage: "retired", year: 2001, retired: 2024,
+    type: "wind", stage: "retired", year: 2001, retired: 2024, retiredMonth: 2,
     mw: 0.66,
     approx: true,
     lat: 42.3058, lng: -70.9201,
@@ -95,7 +96,7 @@ window.EXTRA_SITES = [
   {
     name: "Hull Wind II",
     city: "Hull", state: "MA",
-    type: "wind", stage: "retired", year: 2006, retired: 2025,
+    type: "wind", stage: "retired", year: 2006, month: 5, retired: 2025, retiredMonth: 12,
     mw: 1.8,
     lat: 42.26111, lng: -70.85639,
     note: "Town-owned turbine. Went offline after 2023 when replacement parts became obsolete, and had been demolished by December 2025. EIA lists it as retired.",

@@ -4,23 +4,26 @@ Usage: python -I extract860.py <extracted_dir> <out_dir>
 import sys, pandas as pd
 
 src, out = sys.argv[1], sys.argv[2]
-S, N, W, E = 41.89, 42.88, -71.65, -70.45
+S, N, W, E = 41.89, 42.93, -71.65, -70.45   # same box as STUDY_AREA in app.js
 
 plants = pd.read_excel(f"{src}/2___Plant_Y2025.xlsx", header=1,
                        usecols=["Plant Code", "Plant Name", "City", "State", "Latitude", "Longitude"])
 cols = ["Plant Code", "Generator ID", "Technology", "Nameplate Capacity (MW)", "Status", "Energy Source 1"]
 op = pd.read_excel(f"{src}/3_1_Generator_Y2025.xlsx", sheet_name="Operable", header=1,
-                   usecols=cols + ["Operating Year"])
+                   usecols=cols + ["Operating Month", "Operating Year"])
 op["stage"] = "operating"
-op = op.rename(columns={"Operating Year": "year"})
+op = op.rename(columns={"Operating Year": "year", "Operating Month": "month"})
 pr = pd.read_excel(f"{src}/3_1_Generator_Y2025.xlsx", sheet_name="Proposed", header=1,
-                   usecols=cols + ["Current Year"])
+                   usecols=cols + ["Current Month", "Current Year"])
 pr["stage"] = "proposed"
-pr = pr.rename(columns={"Current Year": "year"})
+pr = pr.rename(columns={"Current Year": "year", "Current Month": "month"})
 gens = pd.concat([op, pr], ignore_index=True)
 gens = gens[pd.to_numeric(gens["Plant Code"], errors="coerce").notna()]
 gens["Plant Code"] = gens["Plant Code"].astype(int)
 gens["Nameplate Capacity (MW)"] = pd.to_numeric(gens["Nameplate Capacity (MW)"], errors="coerce")
+
+# Opening date as year*100+month, so the earliest unit of a plant gives its start month.
+gens["ym"] = pd.to_numeric(gens["year"], errors="coerce") * 100 + pd.to_numeric(gens["month"], errors="coerce").fillna(1)
 
 df = gens.merge(plants, on="Plant Code", how="left")
 df["Latitude"] = pd.to_numeric(df["Latitude"], errors="coerce")
@@ -48,8 +51,9 @@ inbox = df[df["Latitude"].between(S, N) & df["Longitude"].between(W, E)].copy()
 site = (inbox.groupby(["Plant Code", "Plant Name", "City", "State", "Latitude", "Longitude",
                        "category", "stage"], dropna=False)
         .agg(mw=("Nameplate Capacity (MW)", "sum"), units=("Generator ID", "count"),
-             first_year=("year", "min"), last_year=("year", "max"))
+             first_year=("year", "min"), last_year=("year", "max"), first_ym=("ym", "min"))
         .reset_index())
+site["first_month"] = (site["first_ym"] % 100).astype("Int64")
 site.to_csv(f"{out}/sites_in_box_eia860_2025.csv", index=False)
 
 pd.set_option("display.width", 200, "display.max_rows", 200, "display.max_colwidth", 40)

@@ -7,7 +7,7 @@ window.OUTSIDE = [
     type: "offshore wind",
     mw: 804,
     stage: "operating",
-    year: 2026,
+    year: 2026, month: 11,   // full operation Oct 29
     where: "In the ocean about 15 miles south of Martha's Vineyard",
     note: "62 turbines. Reached full operation Oct 29, 2026. Sells its power to National Grid, Eversource and Unitil under 20-year contracts.",
     arrow: "↓",
@@ -32,7 +32,7 @@ window.OUTSIDE = [
     type: "hydro (imported)",
     mw: 1200,
     stage: "operating",
-    year: 2026,
+    year: 2026, month: 1,    // Jan 16
     where: "A power line from the Québec border at Beattie Township to Lewiston, Maine",
     note: "Official name: New England Clean Energy Connect. Carries Hydro-Québec hydropower into New England. Began operating Jan 16, 2026. Flows stopped Jan 24 to 26 when Québec limited exports.",
     arrow: "↑",

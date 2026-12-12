@@ -3,16 +3,18 @@
 //   https://www.eia.gov/electricity/data/eia860/
 // Covers plants of 1 MW or more inside the study area. Rooftop solar under
 // 1 MW is not included. Fossil plants and trash-to-energy are left out.
-// stage: "operating" or "proposed". year: first year online (or planned).
+// Openings and planned dates after 2025: EIA Electric Power Monthly, Tables 6.3 and 6.5 (data through Sept 2026).
+// stage: "operating" or "proposed". year and month: when it opened (or is planned to).
 window.SITES = [
  {
   "name": "Medway Grid",
   "city": "Medway",
   "state": "MA",
   "type": "battery",
-  "stage": "proposed",
+  "stage": "operating",
   "mw": 250.0,
   "year": 2026,
+  "month": 3,
   "lat": 42.14537,
   "lng": -71.44737,
   "eiaPlantCode": 69720
@@ -25,9 +27,11 @@ window.SITES = [
   "stage": "proposed",
   "mw": 250.0,
   "year": 2027,
+  "month": 12,
   "lat": 42.39556,
   "lng": -71.02218,
-  "eiaPlantCode": 69721
+  "eiaPlantCode": 69721,
+  "progress": "still waiting for approvals as of September 2026"
  },
  {
   "name": "Taft BESS",
@@ -37,9 +41,11 @@ window.SITES = [
   "stage": "proposed",
   "mw": 200.0,
   "year": 2027,
+  "month": 4,
   "lat": 42.03383,
   "lng": -71.60374,
-  "eiaPlantCode": 69723
+  "eiaPlantCode": 69723,
+  "progress": "more than half built as of September 2026"
  },
  {
   "name": "Cranberry Point Energy Storage",
@@ -49,6 +55,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 150.0,
   "year": 2025,
+  "month": 5,
   "lat": 41.89672,
   "lng": -70.78708,
   "eiaPlantCode": 62844
@@ -61,6 +68,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 22.9,
   "year": 1985,
+  "month": 10,
   "lat": 42.65245,
   "lng": -71.32238,
   "eiaPlantCode": 10556
@@ -73,6 +81,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 17.5,
   "year": 1998,
+  "month": 7,
   "lat": 42.35333,
   "lng": -70.96278,
   "eiaPlantCode": 10823
@@ -85,6 +94,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 14.8,
   "year": 1981,
+  "month": 7,
   "lat": 42.6994,
   "lng": -71.1653,
   "eiaPlantCode": 50545
@@ -97,6 +107,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 12.7,
   "year": 2022,
+  "month": 4,
   "lat": 41.97921,
   "lng": -71.58131,
   "eiaPlantCode": 64603
@@ -109,6 +120,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 9.6,
   "year": 2021,
+  "month": 12,
   "lat": 41.96731,
   "lng": -71.51961,
   "eiaPlantCode": 65475
@@ -121,6 +133,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 9.6,
   "year": 2021,
+  "month": 12,
   "lat": 41.96668,
   "lng": -71.52599,
   "eiaPlantCode": 65474
@@ -133,6 +146,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 9.6,
   "year": 2021,
+  "month": 12,
   "lat": 41.96307,
   "lng": -71.51693,
   "eiaPlantCode": 65477
@@ -145,6 +159,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 9.6,
   "year": 2021,
+  "month": 12,
   "lat": 41.96307,
   "lng": -71.51693,
   "eiaPlantCode": 65476
@@ -157,6 +172,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 8.0,
   "year": 2023,
+  "month": 4,
   "lat": 41.93139,
   "lng": -71.57895,
   "eiaPlantCode": 65949
@@ -169,9 +185,11 @@ window.SITES = [
   "stage": "proposed",
   "mw": 5.7,
   "year": 2027,
+  "month": 1,
   "lat": 42.10269,
   "lng": -71.15906,
-  "eiaPlantCode": 68543
+  "eiaPlantCode": 68543,
+  "progress": "more than half built as of September 2026"
  },
  {
   "name": "Canton",
@@ -181,6 +199,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 5.0,
   "year": 2012,
+  "month": 8,
   "lat": 42.14513,
   "lng": -71.13092,
   "eiaPlantCode": 64107
@@ -193,6 +212,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 5.0,
   "year": 2013,
+  "month": 12,
   "lat": 41.91967,
   "lng": -70.81942,
   "eiaPlantCode": 64109
@@ -205,6 +225,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 5.0,
   "year": 2017,
+  "month": 5,
   "lat": 42.40405,
   "lng": -71.54136,
   "eiaPlantCode": 64110
@@ -217,6 +238,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 5.0,
   "year": 2020,
+  "month": 2,
   "lat": 42.02505,
   "lng": -71.35354,
   "eiaPlantCode": 64436
@@ -229,6 +251,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 5.0,
   "year": 2025,
+  "month": 5,
   "lat": 42.55402,
   "lng": -71.13597,
   "eiaPlantCode": 68476
@@ -241,6 +264,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 5.0,
   "year": 2018,
+  "month": 6,
   "lat": 42.58168,
   "lng": -70.99867,
   "eiaPlantCode": 63214
@@ -253,6 +277,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 5.0,
   "year": 2019,
+  "month": 5,
   "lat": 42.56761,
   "lng": -71.09813,
   "eiaPlantCode": 62644
@@ -265,6 +290,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 5.0,
   "year": 2021,
+  "month": 4,
   "lat": 42.11565,
   "lng": -71.64405,
   "eiaPlantCode": 62978
@@ -277,6 +303,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 5.0,
   "year": 2014,
+  "month": 9,
   "lat": 42.59417,
   "lng": -71.24944,
   "eiaPlantCode": 59396
@@ -289,6 +316,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 5.0,
   "year": 2021,
+  "month": 12,
   "lat": 42.11239,
   "lng": -71.64826,
   "eiaPlantCode": 62977
@@ -301,6 +329,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 5.0,
   "year": 2025,
+  "month": 5,
   "lat": 42.55402,
   "lng": -71.13597,
   "eiaPlantCode": 68475
@@ -313,6 +342,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 5.0,
   "year": 2023,
+  "month": 12,
   "lat": 41.97295,
   "lng": -70.80504,
   "eiaPlantCode": 67926
@@ -325,6 +355,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 5.0,
   "year": 2021,
+  "month": 3,
   "lat": 42.13387,
   "lng": -71.63105,
   "eiaPlantCode": 62970
@@ -337,6 +368,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 5.0,
   "year": 2025,
+  "month": 6,
   "lat": 41.96408,
   "lng": -70.78877,
   "eiaPlantCode": 67276
@@ -349,9 +381,11 @@ window.SITES = [
   "stage": "proposed",
   "mw": 5.0,
   "year": 2027,
+  "month": 1,
   "lat": 42.10269,
   "lng": -71.15906,
-  "eiaPlantCode": 68543
+  "eiaPlantCode": 68543,
+  "progress": "more than half built as of September 2026"
  },
  {
   "name": "Bradford Solar",
@@ -361,6 +395,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 5.0,
   "year": 2017,
+  "month": 4,
   "lat": 42.75115,
   "lng": -71.09445,
   "eiaPlantCode": 65566
@@ -373,9 +408,11 @@ window.SITES = [
   "stage": "proposed",
   "mw": 5.0,
   "year": 2026,
+  "month": 11,
   "lat": 42.71635,
   "lng": -70.84202,
-  "eiaPlantCode": 69603
+  "eiaPlantCode": 69603,
+  "progress": "less than half built as of September 2026"
  },
  {
   "name": "Framingham BESS",
@@ -385,9 +422,11 @@ window.SITES = [
   "stage": "proposed",
   "mw": 5.0,
   "year": 2026,
+  "month": 10,
   "lat": 42.31311,
   "lng": -71.38953,
-  "eiaPlantCode": 70387
+  "eiaPlantCode": 70387,
+  "progress": "less than half built as of September 2026"
  },
  {
   "name": "Brook Street Solar 1 CSG",
@@ -397,6 +436,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 5.0,
   "year": 2017,
+  "month": 8,
   "lat": 41.9559,
   "lng": -70.78612,
   "eiaPlantCode": 61008
@@ -409,6 +449,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 5.0,
   "year": 2021,
+  "month": 8,
   "lat": 42.67889,
   "lng": -71.44511,
   "eiaPlantCode": 64627
@@ -421,6 +462,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 5.0,
   "year": 2021,
+  "month": 8,
   "lat": 42.67889,
   "lng": -71.44511,
   "eiaPlantCode": 64627
@@ -433,6 +475,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 5.0,
   "year": 2021,
+  "month": 3,
   "lat": 42.13949,
   "lng": -71.63313,
   "eiaPlantCode": 62969
@@ -445,6 +488,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 5.0,
   "year": 2025,
+  "month": 8,
   "lat": 42.49503,
   "lng": -71.05059,
   "eiaPlantCode": 68875
@@ -457,6 +501,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 4.9,
   "year": 2013,
+  "month": 12,
   "lat": 42.44972,
   "lng": -71.64306,
   "eiaPlantCode": 59014
@@ -469,6 +514,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 4.9,
   "year": 2017,
+  "month": 8,
   "lat": 42.04117,
   "lng": -71.29328,
   "eiaPlantCode": 61731
@@ -481,6 +527,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 4.8,
   "year": 2012,
+  "month": 8,
   "lat": 42.8475,
   "lng": -70.89833,
   "eiaPlantCode": 59390
@@ -493,6 +540,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 4.5,
   "year": 2021,
+  "month": 5,
   "lat": 41.9725,
   "lng": -71.46998,
   "eiaPlantCode": 69133
@@ -505,6 +553,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 4.5,
   "year": 2019,
+  "month": 12,
   "lat": 42.258,
   "lng": -71.476,
   "eiaPlantCode": 67146
@@ -517,6 +566,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 4.5,
   "year": 2021,
+  "month": 4,
   "lat": 42.6656,
   "lng": -71.5168,
   "eiaPlantCode": 64696
@@ -529,6 +579,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 4.5,
   "year": 2021,
+  "month": 4,
   "lat": 42.6656,
   "lng": -71.5168,
   "eiaPlantCode": 64696
@@ -541,6 +592,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 4.5,
   "year": 2017,
+  "month": 1,
   "lat": 42.44931,
   "lng": -71.42043,
   "eiaPlantCode": 61814
@@ -553,6 +605,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 4.5,
   "year": 2016,
+  "month": 12,
   "lat": 42.82983,
   "lng": -70.96021,
   "eiaPlantCode": 59927
@@ -565,6 +618,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 4.5,
   "year": 2017,
+  "month": 6,
   "lat": 42.58005,
   "lng": -71.26032,
   "eiaPlantCode": 60799
@@ -577,6 +631,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 4.4,
   "year": 2021,
+  "month": 12,
   "lat": 42.08192,
   "lng": -71.49245,
   "eiaPlantCode": 64617
@@ -589,6 +644,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 4.3,
   "year": 2014,
+  "month": 7,
   "lat": 41.92535,
   "lng": -70.64903,
   "eiaPlantCode": 59780
@@ -601,6 +657,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 4.2,
   "year": 2022,
+  "month": 7,
   "lat": 42.0265,
   "lng": -71.5285,
   "eiaPlantCode": 66474
@@ -613,6 +670,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 4.1,
   "year": 2023,
+  "month": 9,
   "lat": 42.021,
   "lng": -71.342,
   "eiaPlantCode": 67242
@@ -625,6 +683,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 4.0,
   "year": 2021,
+  "month": 3,
   "lat": 42.13949,
   "lng": -71.63313,
   "eiaPlantCode": 62969
@@ -637,6 +696,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 4.0,
   "year": 2019,
+  "month": 1,
   "lat": 42.48556,
   "lng": -71.54085,
   "eiaPlantCode": 62890
@@ -649,6 +709,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 4.0,
   "year": 2021,
+  "month": 3,
   "lat": 42.13387,
   "lng": -71.63105,
   "eiaPlantCode": 62970
@@ -661,6 +722,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 4.0,
   "year": 2013,
+  "month": 10,
   "lat": 41.96,
   "lng": -70.77861,
   "eiaPlantCode": 59137
@@ -673,6 +735,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 4.0,
   "year": 2023,
+  "month": 2,
   "lat": 42.07103,
   "lng": -71.62324,
   "eiaPlantCode": 65362
@@ -685,6 +748,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 4.0,
   "year": 2021,
+  "month": 11,
   "lat": 42.06279,
   "lng": -71.26433,
   "eiaPlantCode": 64731
@@ -697,6 +761,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 4.0,
   "year": 2012,
+  "month": 4,
   "lat": 42.63639,
   "lng": -71.41944,
   "eiaPlantCode": 58534
@@ -709,6 +774,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 4.0,
   "year": 2022,
+  "month": 2,
   "lat": 42.11239,
   "lng": -71.64826,
   "eiaPlantCode": 62977
@@ -721,6 +787,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 4.0,
   "year": 2012,
+  "month": 12,
   "lat": 42.62565,
   "lng": -70.65649,
   "eiaPlantCode": 60865
@@ -733,6 +800,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 4.0,
   "year": 2013,
+  "month": 12,
   "lat": 42.05417,
   "lng": -71.39167,
   "eiaPlantCode": 59179
@@ -745,6 +813,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 3.9,
   "year": 2022,
+  "month": 3,
   "lat": 41.94509,
   "lng": -71.59589,
   "eiaPlantCode": 70276
@@ -757,6 +826,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 3.8,
   "year": 2017,
+  "month": 12,
   "lat": 42.01895,
   "lng": -71.05857,
   "eiaPlantCode": 62827
@@ -769,6 +839,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 3.8,
   "year": 2013,
+  "month": 10,
   "lat": 42.55146,
   "lng": -71.51018,
   "eiaPlantCode": 62842
@@ -781,6 +852,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 3.8,
   "year": 2017,
+  "month": 11,
   "lat": 42.17756,
   "lng": -71.07739,
   "eiaPlantCode": 61732
@@ -793,6 +865,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 3.7,
   "year": 2017,
+  "month": 11,
   "lat": 42.06637,
   "lng": -70.98345,
   "eiaPlantCode": 61727
@@ -805,6 +878,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 3.5,
   "year": 2020,
+  "month": 12,
   "lat": 42.56776,
   "lng": -70.87132,
   "eiaPlantCode": 67376
@@ -817,6 +891,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 3.5,
   "year": 2017,
+  "month": 8,
   "lat": 42.10956,
   "lng": -71.26674,
   "eiaPlantCode": 60854
@@ -829,6 +904,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 3.5,
   "year": 2021,
+  "month": 3,
   "lat": 41.96951,
   "lng": -70.72541,
   "eiaPlantCode": 64526
@@ -841,6 +917,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 3.3,
   "year": 2019,
+  "month": 12,
   "lat": 42.83738,
   "lng": -70.93867,
   "eiaPlantCode": 63398
@@ -853,6 +930,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 3.3,
   "year": 2020,
+  "month": 9,
   "lat": 41.98309,
   "lng": -71.21461,
   "eiaPlantCode": 65183
@@ -865,6 +943,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 3.2,
   "year": 2012,
+  "month": 12,
   "lat": 42.75111,
   "lng": -71.03722,
   "eiaPlantCode": 57989
@@ -877,6 +956,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 3.0,
   "year": 2017,
+  "month": 9,
   "lat": 42.81702,
   "lng": -71.11679,
   "eiaPlantCode": 61550
@@ -889,6 +969,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 3.0,
   "year": 2013,
+  "month": 12,
   "lat": 42.11167,
   "lng": -70.70944,
   "eiaPlantCode": 58410
@@ -901,6 +982,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 3.0,
   "year": 2016,
+  "month": 12,
   "lat": 42.23009,
   "lng": -71.13334,
   "eiaPlantCode": 60756
@@ -913,6 +995,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 3.0,
   "year": 2022,
+  "month": 7,
   "lat": 42.0265,
   "lng": -71.5285,
   "eiaPlantCode": 66474
@@ -925,6 +1008,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 3.0,
   "year": 2017,
+  "month": 11,
   "lat": 42.08528,
   "lng": -71.52667,
   "eiaPlantCode": 61069
@@ -937,6 +1021,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 3.0,
   "year": 2013,
+  "month": 11,
   "lat": 42.04056,
   "lng": -71.39361,
   "eiaPlantCode": 59178
@@ -949,6 +1034,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 3.0,
   "year": 2014,
+  "month": 6,
   "lat": 42.55917,
   "lng": -71.62587,
   "eiaPlantCode": 59358
@@ -961,6 +1047,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 3.0,
   "year": 2019,
+  "month": 12,
   "lat": 42.58168,
   "lng": -70.99867,
   "eiaPlantCode": 63214
@@ -973,6 +1060,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 3.0,
   "year": 2021,
+  "month": 4,
   "lat": 42.11565,
   "lng": -71.64405,
   "eiaPlantCode": 62978
@@ -985,6 +1073,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 3.0,
   "year": 1985,
+  "month": 12,
   "lat": 42.75028,
   "lng": -71.50528,
   "eiaPlantCode": 10183
@@ -997,6 +1086,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 3.0,
   "year": 2023,
+  "month": 9,
   "lat": 42.021,
   "lng": -71.342,
   "eiaPlantCode": 67242
@@ -1009,6 +1099,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 3.0,
   "year": 2016,
+  "month": 2,
   "lat": 42.27672,
   "lng": -71.25939,
   "eiaPlantCode": 60110
@@ -1021,6 +1112,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 3.0,
   "year": 2019,
+  "month": 3,
   "lat": 42.48791,
   "lng": -71.04781,
   "eiaPlantCode": 62585
@@ -1033,6 +1125,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 3.0,
   "year": 2019,
+  "month": 1,
   "lat": 41.93703,
   "lng": -71.48757,
   "eiaPlantCode": 62118
@@ -1045,6 +1138,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 2.9,
   "year": 2016,
+  "month": 12,
   "lat": 42.58286,
   "lng": -71.24639,
   "eiaPlantCode": 60855
@@ -1057,6 +1151,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 2.9,
   "year": 2013,
+  "month": 12,
   "lat": 42.60618,
   "lng": -71.17722,
   "eiaPlantCode": 59745
@@ -1069,6 +1164,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 2.9,
   "year": 2016,
+  "month": 12,
   "lat": 42.07118,
   "lng": -71.45856,
   "eiaPlantCode": 61373
@@ -1081,6 +1177,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 2.8,
   "year": 2021,
+  "month": 3,
   "lat": 42.75288,
   "lng": -71.04697,
   "eiaPlantCode": 64618
@@ -1093,6 +1190,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 2.8,
   "year": 2022,
+  "month": 2,
   "lat": 42.59371,
   "lng": -71.17749,
   "eiaPlantCode": 62968
@@ -1105,6 +1203,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 2.7,
   "year": 2015,
+  "month": 1,
   "lat": 42.3009,
   "lng": -71.3843,
   "eiaPlantCode": 63290
@@ -1117,6 +1216,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 2.6,
   "year": 2017,
+  "month": 1,
   "lat": 42.66974,
   "lng": -71.44648,
   "eiaPlantCode": 61598
@@ -1129,6 +1229,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 2.6,
   "year": 2017,
+  "month": 12,
   "lat": 42.09749,
   "lng": -71.50187,
   "eiaPlantCode": 64575
@@ -1141,6 +1242,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 2.6,
   "year": 2021,
+  "month": 12,
   "lat": 42.08192,
   "lng": -71.49245,
   "eiaPlantCode": 64617
@@ -1153,6 +1255,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 2.5,
   "year": 2013,
+  "month": 1,
   "lat": 42.57056,
   "lng": -71.625,
   "eiaPlantCode": 59032
@@ -1165,6 +1268,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 2.5,
   "year": 2016,
+  "month": 3,
   "lat": 42.54413,
   "lng": -71.59881,
   "eiaPlantCode": 61350
@@ -1177,6 +1281,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 2.5,
   "year": 2025,
+  "month": 12,
   "lat": 42.038,
   "lng": -71.557,
   "eiaPlantCode": 70307
@@ -1189,6 +1294,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 2.5,
   "year": 2025,
+  "month": 7,
   "lat": 41.95397,
   "lng": -71.52153,
   "eiaPlantCode": 67447
@@ -1201,6 +1307,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 2.5,
   "year": 2015,
+  "month": 8,
   "lat": 41.99527,
   "lng": -70.84382,
   "eiaPlantCode": 65083
@@ -1213,6 +1320,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 2.5,
   "year": 2013,
+  "month": 10,
   "lat": 42.1775,
   "lng": -70.74056,
   "eiaPlantCode": 59013
@@ -1225,6 +1333,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 2.4,
   "year": 1996,
+  "month": 4,
   "lat": 42.73227,
   "lng": -71.52242,
   "eiaPlantCode": 55006
@@ -1237,6 +1346,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 2.4,
   "year": 2019,
+  "month": 1,
   "lat": 42.81138,
   "lng": -71.50117,
   "eiaPlantCode": 64454
@@ -1249,6 +1359,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 2.4,
   "year": 2016,
+  "month": 11,
   "lat": 42.253,
   "lng": -71.426,
   "eiaPlantCode": 61371
@@ -1261,6 +1372,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 2.4,
   "year": 2022,
+  "month": 12,
   "lat": 41.99916,
   "lng": -70.80022,
   "eiaPlantCode": 67924
@@ -1273,6 +1385,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 2.4,
   "year": 2020,
+  "month": 7,
   "lat": 41.92237,
   "lng": -71.52037,
   "eiaPlantCode": 64549
@@ -1285,6 +1398,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 2.4,
   "year": 2014,
+  "month": 4,
   "lat": 42.11722,
   "lng": -71.26583,
   "eiaPlantCode": 58936
@@ -1297,6 +1411,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 2.4,
   "year": 2017,
+  "month": 12,
   "lat": 42.04991,
   "lng": -70.80242,
   "eiaPlantCode": 61726
@@ -1309,6 +1424,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 2.3,
   "year": 2020,
+  "month": 2,
   "lat": 42.02505,
   "lng": -71.35354,
   "eiaPlantCode": 64436
@@ -1321,6 +1437,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 2.3,
   "year": 2025,
+  "month": 6,
   "lat": 41.96408,
   "lng": -70.78877,
   "eiaPlantCode": 67276
@@ -1333,6 +1450,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 2.3,
   "year": 2017,
+  "month": 11,
   "lat": 42.05989,
   "lng": -70.98175,
   "eiaPlantCode": 62197
@@ -1345,6 +1463,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 2.3,
   "year": 2021,
+  "month": 11,
   "lat": 42.06279,
   "lng": -71.26433,
   "eiaPlantCode": 64731
@@ -1357,6 +1476,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 2.3,
   "year": 2015,
+  "month": 8,
   "lat": 41.96412,
   "lng": -70.97193,
   "eiaPlantCode": 60730
@@ -1369,6 +1489,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 2.3,
   "year": 2019,
+  "month": 2,
   "lat": 41.93044,
   "lng": -71.06043,
   "eiaPlantCode": 62826
@@ -1381,6 +1502,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 2.3,
   "year": 2014,
+  "month": 12,
   "lat": 42.17788,
   "lng": -71.45463,
   "eiaPlantCode": 59750
@@ -1393,6 +1515,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 2.3,
   "year": 2016,
+  "month": 6,
   "lat": 42.26227,
   "lng": -71.5,
   "eiaPlantCode": 61539
@@ -1405,6 +1528,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 2.2,
   "year": 1920,
+  "month": 1,
   "lat": 42.66889,
   "lng": -71.57556,
   "eiaPlantCode": 10694
@@ -1417,6 +1541,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 2.2,
   "year": 2016,
+  "month": 4,
   "lat": 42.11492,
   "lng": -71.06604,
   "eiaPlantCode": 61244
@@ -1429,6 +1554,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 2.2,
   "year": 2019,
+  "month": 1,
   "lat": 42.54422,
   "lng": -71.58597,
   "eiaPlantCode": 62824
@@ -1441,6 +1567,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 2.1,
   "year": 2021,
+  "month": 5,
   "lat": 42.47955,
   "lng": -71.45808,
   "eiaPlantCode": 66966
@@ -1453,6 +1580,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 2.0,
   "year": 2022,
+  "month": 2,
   "lat": 42.59371,
   "lng": -71.17749,
   "eiaPlantCode": 62968
@@ -1465,6 +1593,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 2.0,
   "year": 2016,
+  "month": 9,
   "lat": 41.9428,
   "lng": -70.76114,
   "eiaPlantCode": 60442
@@ -1477,6 +1606,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 2.0,
   "year": 2013,
+  "month": 12,
   "lat": 41.90167,
   "lng": -71.2425,
   "eiaPlantCode": 59029
@@ -1489,6 +1619,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 2.0,
   "year": 2013,
+  "month": 12,
   "lat": 42.43694,
   "lng": -71.50611,
   "eiaPlantCode": 59015
@@ -1501,6 +1632,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 2.0,
   "year": 2017,
+  "month": 6,
   "lat": 42.13321,
   "lng": -71.27195,
   "eiaPlantCode": 62324
@@ -1513,6 +1645,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 2.0,
   "year": 2025,
+  "month": 6,
   "lat": 41.97534,
   "lng": -70.78148,
   "eiaPlantCode": 67119
@@ -1525,6 +1658,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 2.0,
   "year": 2018,
+  "month": 6,
   "lat": 42.18774,
   "lng": -70.97645,
   "eiaPlantCode": 62257
@@ -1537,6 +1671,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 2.0,
   "year": 2013,
+  "month": 6,
   "lat": 42.05111,
   "lng": -70.95583,
   "eiaPlantCode": 58586
@@ -1549,6 +1684,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 2.0,
   "year": 2017,
+  "month": 4,
   "lat": 42.78933,
   "lng": -70.88003,
   "eiaPlantCode": 60866
@@ -1561,6 +1697,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 2.0,
   "year": 2021,
+  "month": 3,
   "lat": 42.75288,
   "lng": -71.04697,
   "eiaPlantCode": 64618
@@ -1573,6 +1710,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 2.0,
   "year": 2017,
+  "month": 3,
   "lat": 41.94252,
   "lng": -70.7664,
   "eiaPlantCode": 61009
@@ -1585,6 +1723,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 2.0,
   "year": 2016,
+  "month": 12,
   "lat": 42.42075,
   "lng": -71.64153,
   "eiaPlantCode": 61774
@@ -1597,6 +1736,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 2.0,
   "year": 2016,
+  "month": 8,
   "lat": 42.55458,
   "lng": -71.62348,
   "eiaPlantCode": 60498
@@ -1609,6 +1749,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 2.0,
   "year": 2014,
+  "month": 7,
   "lat": 42.0591,
   "lng": -71.08916,
   "eiaPlantCode": 60710
@@ -1621,6 +1762,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 2.0,
   "year": 2025,
+  "month": 6,
   "lat": 41.97534,
   "lng": -70.78148,
   "eiaPlantCode": 67119
@@ -1633,6 +1775,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 2.0,
   "year": 2001,
+  "month": 7,
   "lat": 42.35333,
   "lng": -70.96278,
   "eiaPlantCode": 10823
@@ -1645,6 +1788,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 2.0,
   "year": 2015,
+  "month": 11,
   "lat": 42.54628,
   "lng": -71.17528,
   "eiaPlantCode": 60736
@@ -1657,6 +1801,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 2.0,
   "year": 2024,
+  "month": 8,
   "lat": 42.61566,
   "lng": -71.57778,
   "eiaPlantCode": 67162
@@ -1669,6 +1814,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 2.0,
   "year": 2023,
+  "month": 5,
   "lat": 42.56465,
   "lng": -70.88105,
   "eiaPlantCode": 65950
@@ -1681,6 +1827,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 2.0,
   "year": 2024,
+  "month": 8,
   "lat": 42.60913,
   "lng": -71.53915,
   "eiaPlantCode": 67185
@@ -1693,6 +1840,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 2.0,
   "year": 2017,
+  "month": 8,
   "lat": 42.05605,
   "lng": -71.14131,
   "eiaPlantCode": 61590
@@ -1705,6 +1853,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 2.0,
   "year": 2020,
+  "month": 3,
   "lat": 42.0248,
   "lng": -71.5925,
   "eiaPlantCode": 63468
@@ -1717,6 +1866,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 2.0,
   "year": 2013,
+  "month": 12,
   "lat": 42.08917,
   "lng": -70.89778,
   "eiaPlantCode": 59090
@@ -1729,6 +1879,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 2.0,
   "year": 2019,
+  "month": 4,
   "lat": 42.20349,
   "lng": -71.53153,
   "eiaPlantCode": 62760
@@ -1741,6 +1892,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 2.0,
   "year": 2014,
+  "month": 6,
   "lat": 42.79194,
   "lng": -71.1775,
   "eiaPlantCode": 59463
@@ -1753,6 +1905,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 2.0,
   "year": 2014,
+  "month": 5,
   "lat": 42.59,
   "lng": -70.91194,
   "eiaPlantCode": 59242
@@ -1765,6 +1918,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 2.0,
   "year": 2017,
+  "month": 12,
   "lat": 42.025,
   "lng": -71.599,
   "eiaPlantCode": 63588
@@ -1777,6 +1931,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 2.0,
   "year": 2012,
+  "month": 6,
   "lat": 42.07612,
   "lng": -71.42271,
   "eiaPlantCode": 60858
@@ -1789,6 +1944,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 2.0,
   "year": 2018,
+  "month": 12,
   "lat": 41.9759,
   "lng": -71.586,
   "eiaPlantCode": 61461
@@ -1801,6 +1957,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 2.0,
   "year": 2019,
+  "month": 5,
   "lat": 41.90596,
   "lng": -70.81047,
   "eiaPlantCode": 62763
@@ -1813,6 +1970,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 1.9,
   "year": 2013,
+  "month": 8,
   "lat": 42.16639,
   "lng": -71.64556,
   "eiaPlantCode": 58385
@@ -1825,6 +1983,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 1.9,
   "year": 2018,
+  "month": 9,
   "lat": 42.1035,
   "lng": -71.59759,
   "eiaPlantCode": 62552
@@ -1837,6 +1996,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 1.9,
   "year": 2022,
+  "month": 12,
   "lat": 42.09933,
   "lng": -70.71459,
   "eiaPlantCode": 66427
@@ -1849,6 +2009,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 1.8,
   "year": 2012,
+  "month": 6,
   "lat": 42.04389,
   "lng": -71.6175,
   "eiaPlantCode": 57941
@@ -1861,6 +2022,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 1.8,
   "year": 2014,
+  "month": 1,
   "lat": 42.72017,
   "lng": -71.21103,
   "eiaPlantCode": 69273
@@ -1873,6 +2035,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 1.8,
   "year": 2021,
+  "month": 9,
   "lat": 42.73064,
   "lng": -71.21228,
   "eiaPlantCode": 68432
@@ -1885,6 +2048,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 1.8,
   "year": 2023,
+  "month": 6,
   "lat": 41.97636,
   "lng": -71.61372,
   "eiaPlantCode": 67377
@@ -1897,6 +2061,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 1.8,
   "year": 2014,
+  "month": 4,
   "lat": 42.26333,
   "lng": -71.60917,
   "eiaPlantCode": 59368
@@ -1909,6 +2074,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 1.8,
   "year": 2016,
+  "month": 3,
   "lat": 42.37455,
   "lng": -71.2825,
   "eiaPlantCode": 61537
@@ -1921,6 +2087,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 1.8,
   "year": 2023,
+  "month": 5,
   "lat": 42.56465,
   "lng": -70.88105,
   "eiaPlantCode": 65950
@@ -1933,6 +2100,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 1.7,
   "year": 2017,
+  "month": 6,
   "lat": 42.0253,
   "lng": -71.0336,
   "eiaPlantCode": 60424
@@ -1945,6 +2113,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 1.7,
   "year": 2020,
+  "month": 12,
   "lat": 41.98372,
   "lng": -70.85683,
   "eiaPlantCode": 62973
@@ -1957,6 +2126,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 1.7,
   "year": 2017,
+  "month": 6,
   "lat": 42.62469,
   "lng": -71.18291,
   "eiaPlantCode": 60099
@@ -1969,6 +2139,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 1.7,
   "year": 2017,
+  "month": 7,
   "lat": 42.35634,
   "lng": -71.24459,
   "eiaPlantCode": 64162
@@ -1981,6 +2152,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 1.6,
   "year": 2019,
+  "month": 12,
   "lat": 42.83738,
   "lng": -70.93867,
   "eiaPlantCode": 63398
@@ -1993,6 +2165,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 1.6,
   "year": 2017,
+  "month": 12,
   "lat": 42.56126,
   "lng": -71.13685,
   "eiaPlantCode": 62559
@@ -2005,6 +2178,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 1.6,
   "year": 2017,
+  "month": 5,
   "lat": 42.46914,
   "lng": -71.25546,
   "eiaPlantCode": 60816
@@ -2017,6 +2191,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 1.6,
   "year": 2011,
+  "month": 5,
   "lat": 42.71639,
   "lng": -70.84194,
   "eiaPlantCode": 57855
@@ -2029,6 +2204,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 1.6,
   "year": 1981,
+  "month": 1,
   "lat": 42.01447,
   "lng": -71.5444,
   "eiaPlantCode": 50177
@@ -2041,6 +2217,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 1.6,
   "year": 2020,
+  "month": 12,
   "lat": 41.98372,
   "lng": -70.85683,
   "eiaPlantCode": 62973
@@ -2053,6 +2230,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 1.6,
   "year": 2021,
+  "month": 7,
   "lat": 42.6375,
   "lng": -71.4036,
   "eiaPlantCode": 64140
@@ -2065,6 +2243,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 1.6,
   "year": 2013,
+  "month": 10,
   "lat": 42.01028,
   "lng": -71.09222,
   "eiaPlantCode": 59134
@@ -2077,6 +2256,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 1.5,
   "year": 2020,
+  "month": 10,
   "lat": 42.21179,
   "lng": -71.41335,
   "eiaPlantCode": 65184
@@ -2089,6 +2269,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 1.5,
   "year": 2017,
+  "month": 5,
   "lat": 42.45,
   "lng": -70.9739,
   "eiaPlantCode": 10029
@@ -2101,6 +2282,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 1.5,
   "year": 2014,
+  "month": 4,
   "lat": 42.444,
   "lng": -71.335,
   "eiaPlantCode": 59768
@@ -2113,6 +2295,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 1.5,
   "year": 2011,
+  "month": 10,
   "lat": 42.39139,
   "lng": -71.07083,
   "eiaPlantCode": 58065
@@ -2125,6 +2308,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 1.5,
   "year": 2013,
+  "month": 12,
   "lat": 42.83306,
   "lng": -70.99194,
   "eiaPlantCode": 58561
@@ -2137,6 +2321,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 1.5,
   "year": 2012,
+  "month": 10,
   "lat": 41.92528,
   "lng": -70.64,
   "eiaPlantCode": 58958
@@ -2149,6 +2334,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 1.5,
   "year": 2013,
+  "month": 12,
   "lat": 42.47333,
   "lng": -71.43056,
   "eiaPlantCode": 59543
@@ -2161,6 +2347,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 1.5,
   "year": 2012,
+  "month": 3,
   "lat": 42.17508,
   "lng": -70.72847,
   "eiaPlantCode": 59724
@@ -2173,6 +2360,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 1.5,
   "year": 2017,
+  "month": 6,
   "lat": 42.01587,
   "lng": -71.20313,
   "eiaPlantCode": 64137
@@ -2185,6 +2373,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 1.5,
   "year": 2017,
+  "month": 5,
   "lat": 41.91534,
   "lng": -70.80165,
   "eiaPlantCode": 64115
@@ -2197,6 +2386,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 1.5,
   "year": 2017,
+  "month": 1,
   "lat": 41.95958,
   "lng": -71.15052,
   "eiaPlantCode": 61597
@@ -2209,6 +2399,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 1.4,
   "year": 2023,
+  "month": 3,
   "lat": 41.96829,
   "lng": -71.16544,
   "eiaPlantCode": 64532
@@ -2221,6 +2412,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 1.3,
   "year": 2017,
+  "month": 12,
   "lat": 42.41389,
   "lng": -71.51356,
   "eiaPlantCode": 61636
@@ -2233,6 +2425,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 1.3,
   "year": 2013,
+  "month": 12,
   "lat": 42.36389,
   "lng": -71.385,
   "eiaPlantCode": 58839
@@ -2245,6 +2438,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 1.3,
   "year": 2017,
+  "month": 9,
   "lat": 42.4844,
   "lng": -71.04513,
   "eiaPlantCode": 68430
@@ -2257,6 +2451,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 1.3,
   "year": 2013,
+  "month": 12,
   "lat": 42.62715,
   "lng": -71.35337,
   "eiaPlantCode": 59873
@@ -2269,6 +2464,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 1.3,
   "year": 2017,
+  "month": 11,
   "lat": 42.30074,
   "lng": -71.39623,
   "eiaPlantCode": 60754
@@ -2281,6 +2477,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 1.3,
   "year": 2020,
+  "month": 12,
   "lat": 42.5113,
   "lng": -71.13911,
   "eiaPlantCode": 65216
@@ -2293,6 +2490,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 1.3,
   "year": 2020,
+  "month": 3,
   "lat": 42.0248,
   "lng": -71.5925,
   "eiaPlantCode": 63468
@@ -2305,6 +2503,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 1.2,
   "year": 2009,
+  "month": 11,
   "lat": 42.35333,
   "lng": -70.96278,
   "eiaPlantCode": 10823
@@ -2317,6 +2516,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 1.2,
   "year": 2025,
+  "month": 12,
   "lat": 42.038,
   "lng": -71.557,
   "eiaPlantCode": 70307
@@ -2329,6 +2529,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 1.2,
   "year": 1981,
+  "month": 6,
   "lat": 41.99897,
   "lng": -71.51743,
   "eiaPlantCode": 54688
@@ -2341,6 +2542,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 1.2,
   "year": 2017,
+  "month": 8,
   "lat": 42.05967,
   "lng": -71.13541,
   "eiaPlantCode": 61591
@@ -2353,6 +2555,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 1.2,
   "year": 2012,
+  "month": 6,
   "lat": 42.12778,
   "lng": -71.34028,
   "eiaPlantCode": 57942
@@ -2365,6 +2568,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 1.1,
   "year": 2018,
+  "month": 6,
   "lat": 41.94726,
   "lng": -70.68843,
   "eiaPlantCode": 62266
@@ -2377,6 +2581,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 1.1,
   "year": 2012,
+  "month": 12,
   "lat": 42.29333,
   "lng": -71.03389,
   "eiaPlantCode": 57992
@@ -2389,6 +2594,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 1.1,
   "year": 2023,
+  "month": 3,
   "lat": 41.9267,
   "lng": -71.31772,
   "eiaPlantCode": 67469
@@ -2401,6 +2607,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 1.1,
   "year": 2013,
+  "month": 7,
   "lat": 42.74472,
   "lng": -71.175,
   "eiaPlantCode": 59136
@@ -2413,6 +2620,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 1.0,
   "year": 2010,
+  "month": 12,
   "lat": 42.78106,
   "lng": -71.09256,
   "eiaPlantCode": 57269
@@ -2425,6 +2633,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 1.0,
   "year": 2014,
+  "month": 1,
   "lat": 42.42833,
   "lng": -71.43556,
   "eiaPlantCode": 58412
@@ -2437,6 +2646,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 1.0,
   "year": 2012,
+  "month": 1,
   "lat": 42.3008,
   "lng": -71.04717,
   "eiaPlantCode": 57265
@@ -2449,6 +2659,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 1.0,
   "year": 2017,
+  "month": 8,
   "lat": 42.11103,
   "lng": -71.50615,
   "eiaPlantCode": 69125
@@ -2461,6 +2672,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 1.0,
   "year": 2017,
+  "month": 7,
   "lat": 42.11523,
   "lng": -71.55016,
   "eiaPlantCode": 69124
@@ -2473,6 +2685,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 1.0,
   "year": 2024,
+  "month": 9,
   "lat": 42.10944,
   "lng": -70.86583,
   "eiaPlantCode": 69076
@@ -2485,6 +2698,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 1.0,
   "year": 2024,
+  "month": 9,
   "lat": 42.10944,
   "lng": -70.86583,
   "eiaPlantCode": 69076
@@ -2497,6 +2711,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 1.0,
   "year": 2024,
+  "month": 12,
   "lat": 41.95278,
   "lng": -70.97111,
   "eiaPlantCode": 69073
@@ -2509,6 +2724,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 1.0,
   "year": 2023,
+  "month": 3,
   "lat": 42.05028,
   "lng": -71.39128,
   "eiaPlantCode": 64619
@@ -2521,6 +2737,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 1.0,
   "year": 2022,
+  "month": 12,
   "lat": 42.13199,
   "lng": -71.30249,
   "eiaPlantCode": 69545
@@ -2533,6 +2750,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 1.0,
   "year": 2024,
+  "month": 12,
   "lat": 42.42459,
   "lng": -71.31401,
   "eiaPlantCode": 70396
@@ -2545,6 +2763,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 1.0,
   "year": 2017,
+  "month": 8,
   "lat": 42.22737,
   "lng": -71.24891,
   "eiaPlantCode": 64587
@@ -2557,6 +2776,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 1.0,
   "year": 2021,
+  "month": 9,
   "lat": 42.0966,
   "lng": -71.5054,
   "eiaPlantCode": 64170
@@ -2569,6 +2789,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 1.0,
   "year": 2014,
+  "month": 12,
   "lat": 42.20726,
   "lng": -70.99778,
   "eiaPlantCode": 61538
@@ -2581,6 +2802,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 1.0,
   "year": 2018,
+  "month": 9,
   "lat": 41.90231,
   "lng": -70.71613,
   "eiaPlantCode": 61429
@@ -2593,6 +2815,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 1.0,
   "year": 2023,
+  "month": 4,
   "lat": 42.33465,
   "lng": -71.07417,
   "eiaPlantCode": 61186
@@ -2605,6 +2828,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 1.0,
   "year": 2015,
+  "month": 7,
   "lat": 42.16964,
   "lng": -71.46822,
   "eiaPlantCode": 60731
@@ -2617,6 +2841,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 1.0,
   "year": 2015,
+  "month": 11,
   "lat": 41.98758,
   "lng": -71.58396,
   "eiaPlantCode": 60451
@@ -2629,6 +2854,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 1.0,
   "year": 2017,
+  "month": 7,
   "lat": 42.01966,
   "lng": -71.60415,
   "eiaPlantCode": 60116
@@ -2641,6 +2867,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 1.0,
   "year": 2017,
+  "month": 12,
   "lat": 42.028,
   "lng": -71.596,
   "eiaPlantCode": 63589
@@ -2653,6 +2880,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 1.0,
   "year": 2023,
+  "month": 9,
   "lat": 42.115,
   "lng": -71.237,
   "eiaPlantCode": 67464
@@ -2665,6 +2893,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 1.0,
   "year": 2011,
+  "month": 4,
   "lat": 42.29795,
   "lng": -71.43606,
   "eiaPlantCode": 59717
@@ -2677,6 +2906,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 1.0,
   "year": 2018,
+  "month": 11,
   "lat": 42.16,
   "lng": -71.38,
   "eiaPlantCode": 68437
@@ -2689,6 +2919,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 0.9,
   "year": 2021,
+  "month": 9,
   "lat": 42.0966,
   "lng": -71.5054,
   "eiaPlantCode": 64170
@@ -2701,6 +2932,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 0.8,
   "year": 2023,
+  "month": 3,
   "lat": 42.05028,
   "lng": -71.39128,
   "eiaPlantCode": 64619
@@ -2713,6 +2945,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 0.7,
   "year": 2021,
+  "month": 1,
   "lat": 42.31298,
   "lng": -71.03637,
   "eiaPlantCode": 64980
@@ -2725,6 +2958,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 0.7,
   "year": 2021,
+  "month": 7,
   "lat": 42.6375,
   "lng": -71.4036,
   "eiaPlantCode": 64140
@@ -2737,6 +2971,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 0.5,
   "year": 2022,
+  "month": 12,
   "lat": 42.13199,
   "lng": -71.30249,
   "eiaPlantCode": 69545
@@ -2749,6 +2984,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 0.5,
   "year": 2021,
+  "month": 1,
   "lat": 42.31298,
   "lng": -71.03637,
   "eiaPlantCode": 64980
@@ -2761,6 +2997,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 0.5,
   "year": 2023,
+  "month": 9,
   "lat": 42.115,
   "lng": -71.237,
   "eiaPlantCode": 67464
@@ -2773,6 +3010,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 0.5,
   "year": 2024,
+  "month": 12,
   "lat": 41.95278,
   "lng": -70.97111,
   "eiaPlantCode": 69073
@@ -2785,6 +3023,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 0.5,
   "year": 2024,
+  "month": 12,
   "lat": 42.42459,
   "lng": -71.31401,
   "eiaPlantCode": 70396
@@ -2797,6 +3036,7 @@ window.SITES = [
   "stage": "operating",
   "mw": 0.1,
   "year": 2008,
+  "month": 5,
   "lat": 42.35333,
   "lng": -70.96278,
   "eiaPlantCode": 10823

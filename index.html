@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-  <link rel="stylesheet" href="style.css?v=15">
+  <link rel="stylesheet" href="style.css?v=16">
 </head>
 <body>
   <div id="map"></div>
@@ -33,13 +33,19 @@
   <section id="dock" aria-label="Year and electricity demand">
     <div class="time">
       <button id="play" type="button" aria-label="Play through the years">▶</button>
-      <input id="year" type="range" step="1" aria-label="Year">
+      <div class="track">
+        <input id="year" type="range" aria-label="Year">
+        <div id="year-ticks" aria-hidden="true"></div>
+      </div>
       <div class="year-out"><b id="year-label">2026</b><span id="year-kind"></span></div>
     </div>
     <div class="cols">
-      <div class="col story" aria-live="polite">
-        <h2 id="story-head"></h2>
-        <p id="story-body"></p>
+      <div class="col story">
+        <div id="story-text">
+          <h2 id="story-head"></h2>
+          <p id="story-body"></p>
+        </div>
+        <p id="ticker"></p>
       </div>
       <div class="col demand">
         <h3>Electricity Greater Boston needs</h3>
@@ -57,13 +63,13 @@
   </section>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="data/demand.js?v=15"></script>
-  <script src="data/sites.js?v=15"></script>
-  <script src="data/generation.js?v=15"></script>
-  <script src="data/outside.js?v=15"></script>
-  <script src="data/extra.js?v=15"></script>
-  <script src="data/towns.js?v=15"></script>
-  <script src="data/field.js?v=15"></script>
-  <script src="app.js?v=15"></script>
+  <script src="data/demand.js?v=16"></script>
+  <script src="data/sites.js?v=16"></script>
+  <script src="data/generation.js?v=16"></script>
+  <script src="data/outside.js?v=16"></script>
+  <script src="data/extra.js?v=16"></script>
+  <script src="data/towns.js?v=16"></script>
+  <script src="data/field.js?v=16"></script>
+  <script src="app.js?v=16"></script>
 </body>
 </html>

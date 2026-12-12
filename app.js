@@ -19,11 +19,14 @@ const map = L.map("map", {
   // and make them blurry.
   zoomSnap: 1,
   maxZoom: 16,
+  // Canvas redraws hundreds of moving shapes in one pass, which keeps the timeline smooth.
+  renderer: L.canvas({ padding: 0.5 }),
   // Room to zoom out and see the far-away sources (Vineyard Wind, Quebec line).
   maxBounds: L.latLngBounds([40.6, -73.2], [45.9, -68.8]),
   maxBoundsViscosity: 1.0
 });
 L.control.zoom({ position: "topleft" }).addTo(map);
+map.attributionControl.setPrefix(false);   // keeps the credit line clear of the timeline
 map.fitBounds(STUDY_AREA);
 const FIT_ZOOM = map.getZoom();     // the whole study area
 map.setMinZoom(FIT_ZOOM - 2);       // two steps out shows the far-away sources
@@ -146,13 +149,29 @@ function updateLabels() {
 map.on("zoomend", updateLabels);
 updateLabels();
 
-// ---- The year on the slider ----------------------------------------------
-// Everything below redraws for YEAR: which sites exist, how much small solar
-// each town has, and how much electricity people use.
+// ---- Time ----------------------------------------------------------------
+// The slider is continuous: 2026.5 is the middle of 2026. Sites open and close in
+// the month they really did, and everything else glides between known values.
 
 const D = window.DEMAND;
-const FIRST_YEAR = 2010, LAST_YEAR = D.lastYear, TODAY = 2026;
-let YEAR = TODAY;
+const FIRST = 2010, END = D.lastYear + 0.99;
+const NOW = 2026.95;                         // December 2026
+let T = NOW;                                 // the moment being drawn
+const yearOf = (t) => Math.floor(t + 1e-6);
+
+const clamp01 = (v) => Math.min(1, Math.max(0, v));
+const lerp = (a, b, p) => a + (b - a) * p;
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const monthOf = (t) => MONTHS[Math.min(11, Math.floor((t - yearOf(t)) * 12 + 1e-6))];
+const dateFrom = (year, month) => year + (month ? (month - 1) / 12 : 0.5);   // no month known: mid-year
+
+// Yearly figures sit at the middle of their year; between them, a straight line.
+function yearly(series, t) {
+  const years = Object.keys(series).map(Number);
+  const lo = years[0], hi = years.at(-1);
+  const u = Math.min(Math.max(t - 0.5, lo), hi), a = Math.floor(u);
+  return a >= hi ? series[hi] : lerp(series[a], series[a + 1], u - a);
+}
 
 const million = (gwh, digits = 1) => (gwh / 1000).toFixed(digits); // GWh -> million MWh
 const whole = (n) => Math.round(n).toLocaleString("en-US");
@@ -166,40 +185,43 @@ function homes(mwh) {
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
 // ---- Towns (shaded) ------------------------------------------------------
-// Solar: MassCEC systems under 1 MW, by install year. Home use: Mass Save, 2024.
+// Solar: MassCEC systems under 1 MW, by install date. Home use: Mass Save, 2024.
 
-const SOLAR_FIRST = 2010, SOLAR_LAST = 2025;   // the 2025 slot = everything installed by Jan 2025
-const MA_PV_2025 = 2832;                       // GWh, ISO-NE 2026 CELT sheet 3.3 (Massachusetts, 2025)
+const SOLAR_FIRST = 2010, SOLAR_LAST = 2025;   // totals on January 1 of each year, 2010 to 2025
+const pvMA = Object.fromEntries([[2025, 2832],  // GWh, ISO-NE 2026 CELT sheet 3.3 (Massachusetts, 2025)
+  ...Object.entries(D.maDrivers).map(([y, d]) => [y, d.pv])]);
 
-// A town's small solar in a given year. After 2025 it grows at the statewide
-// rate in ISO-NE's rooftop solar forecast, so it is a projection.
-function townSolar(t, year) {
-  const i = Math.min(Math.max(year, SOLAR_FIRST), SOLAR_LAST) - SOLAR_FIRST;
-  const grow = year > SOLAR_LAST ? D.maDrivers[year].pv / MA_PV_2025 : 1;
-  return { systems: t.nY[i], kw: t.kwY[i] * grow, mwh: t.mwhY[i] * grow, projected: year > SOLAR_LAST };
+// A town's small solar at a moment in time. After January 2025 it grows at the
+// statewide rate in ISO-NE's rooftop solar forecast, so it is a projection.
+function townSolar(town, t) {
+  const u = Math.min(Math.max(t - SOLAR_FIRST, 0), SOLAR_LAST - SOLAR_FIRST);
+  const i = Math.min(Math.floor(u), SOLAR_LAST - SOLAR_FIRST - 1);
+  const at = (a) => lerp(a[i], a[i + 1], u - i);
+  const grow = t > SOLAR_LAST ? yearly(pvMA, t) / pvMA[2025] : 1;
+  return { systems: at(town.nY), kw: at(town.kwY) * grow, mwh: at(town.mwhY) * grow };
 }
 // Extra electricity for EVs and heat pumps: the statewide forecast split by population.
-const townNewDemand = (t, year) =>
-  ((D.maDrivers[year].ev + D.maDrivers[year].hp) * 1000 * t.pop) / D.maPopulation;
+const townNewDemand = (town, year) =>
+  ((D.maDrivers[year].ev + D.maDrivers[year].hp) * 1000 * town.pop) / D.maPopulation;
 
 const pct = (v) => (v >= 0.1 ? Math.round(v * 100) : (v * 100).toFixed(1)) + "%";
 const TOWN_MODES = {
   share: {
     label: "Small solar as a share of home use",
     color: [224, 161, 0], bins: [0.05, 0.1, 0.15, 0.2], unit: "of home use",
-    value: (t) => (t.homeMWh ? townSolar(t, YEAR).mwh / t.homeMWh : null),
+    value: (p, t) => (p.homeMWh ? townSolar(p, t).mwh / p.homeMWh : null),
     fmt: (b) => `${Math.round(b * 100)}%`
   },
   use: {
     label: "Home electricity use per person",
     color: [63, 81, 181], bins: [2000, 2500, 3000, 3500], unit: "kWh a year (2024)",
-    value: (t) => (t.homeMWh && t.pop ? (t.homeMWh * 1000) / t.pop : null),
+    value: (p) => (p.homeMWh && p.pop ? (p.homeMWh * 1000) / p.pop : null),
     fmt: (b) => b.toLocaleString("en-US")
   },
   watts: {
     label: "Small solar per person",
     color: [224, 161, 0], bins: [50, 100, 200, 400], unit: "watts",
-    value: (t) => (t.pop ? (townSolar(t, YEAR).kw * 1000) / t.pop : null),
+    value: (p, t) => (p.pop ? (townSolar(p, t).kw * 1000) / p.pop : null),
     fmt: (b) => String(b)
   },
   none: { label: "No town shading" }
@@ -207,20 +229,26 @@ const TOWN_MODES = {
 const BIN_OPACITY = [0.05, 0.13, 0.22, 0.32, 0.44];
 let townMode = "share";
 
-function townStyle(f) {
+// Shade strength slides smoothly with the value. Each legend color is the middle of its range.
+function shadeFor(v, bins) {
+  const [a, b, c, d] = bins;
+  const xs = [0, a / 2, (a + b) / 2, (b + c) / 2, (c + d) / 2, d + (d - c) / 2];
+  const ys = [0, ...BIN_OPACITY];
+  for (let i = 1; i < xs.length; i++) if (v <= xs[i]) return lerp(ys[i - 1], ys[i], (v - xs[i - 1]) / (xs[i] - xs[i - 1]));
+  return ys.at(-1);
+}
+function townTarget(p, t) {
   const m = TOWN_MODES[townMode];
-  const v = m.value ? m.value(f.properties) : null;
-  const base = { color: "#ffffff", weight: 0.8 };
-  if (v == null) return { ...base, fillColor: "#9e9e9e", fillOpacity: 0.16 };
-  return { ...base, fillColor: `rgb(${m.color})`, fillOpacity: BIN_OPACITY[m.bins.filter((b) => v >= b).length] };
+  if (!m.value) return [158, 158, 158, 0];
+  const v = m.value(p, t);
+  return v == null ? [158, 158, 158, 0.16] : [...m.color, shadeFor(v, m.bins)];
 }
-const townLayer = L.geoJSON(window.TOWNS || null, { interactive: false, style: townStyle });
-function syncTownLayer() {
-  if (townMode === "none") { map.removeLayer(townLayer); return; }
-  townLayer.setStyle(townStyle);
-  if (!map.hasLayer(townLayer)) townLayer.addTo(map);
-  townLayer.bringToBack();
-}
+const townLayer = L.geoJSON(window.TOWNS || null, {
+  interactive: false,
+  style: { color: "#ffffff", weight: 0.8, fillOpacity: 0 }
+}).addTo(map);
+townLayer.bringToBack();
+const townShapes = townLayer.getLayers().map((layer) => ({ layer, p: layer.feature.properties, shown: null }));
 
 // Is a point inside a (multi)polygon? Ray casting on [lng, lat] rings.
 function inRing(x, y, ring) {
@@ -269,68 +297,84 @@ const TYPES = {
   "grid":              { color: "#455a64", label: "Grid" }
 };
 const typeOf = (t) => TYPES[t] || { color: "#777", label: t };
+const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+const mix = (a, b, p) => `rgb(${a.map((v, i) => Math.round(lerp(v, b[i], p)))})`;
+const WHITE = [255, 255, 255], GRAY = [189, 189, 189], INK = [17, 17, 17];
 
-// What a site is in a given year: "operating", "proposed", "retired", or null (not there yet).
-// A site with no known start year always shows. Planned sites appear from today on
-// and stay marked as planned, since none of them is certain.
-function stageAt(site, year) {
-  if (site.stage === "proposed") return year >= TODAY ? "proposed" : null;
-  if (site.year && year < site.year) return null;
-  if (site.stage === "retired") return site.retired && year < site.retired ? "operating" : "retired";
-  return "operating";
+const sites = [...(window.SITES || []), ...(window.EXTRA_SITES || []), ...(window.FIELD_SITES || [])];
+for (const s of [...sites, ...(window.OUTSIDE || [])]) {
+  s.planned = s.stage === "proposed";
+  s.opens = s.year ? dateFrom(s.year, s.month) : (s.planned ? Infinity : -Infinity);
+  s.closes = s.retired ? dateFrom(s.retired, s.retiredMonth) : Infinity;
 }
 
-// Dot size = energy supplied in a year (MWh), not capacity. Area grows with energy
+// What a site is at a moment in time: "planned", "open", "closed", or null (not there yet).
+// Planned sites show as rings from 2026, then fill in when they are due to open.
+const PLANS_SHOW = 2026;
+function stageAt(s, t) {
+  if (t >= s.closes) return "closed";
+  if (t >= s.opens) return "open";
+  return s.planned && t >= PLANS_SHOW ? "planned" : null;
+}
+
+// Energy a site supplies in a year (MWh) when it is open. Every site uses its 2025
+// output; Pilgrim uses 2018, its last full year. Planned solar is an estimate.
+function yearlyOutput(s) {
+  if (s.mwh !== undefined) return s.mwh;                           // hand-entered (extra/field/outside)
+  const g = (window.GENERATION || {})[`${s.eiaPlantCode}|${s.type}`];
+  if (g) return g.mwh;
+  const cf = (window.CAPACITY_FACTOR || {})[s.type];
+  return s.planned && cf ? s.mw * 8760 * cf : null;
+}
+for (const s of sites) s.output = yearlyOutput(s);
+const isEstimate = (s) => s.mwhEst ?? (s.planned || (window.GENERATION || {})[`${s.eiaPlantCode}|${s.type}`]?.est || false);
+
+// Dot size = energy supplied in a year, not capacity. Area grows with energy
 // (radius ~ square root), so Seabrook draws far bigger than a solar farm.
-// Every site uses its 2025 output in every year it is open; Pilgrim uses 2018, its last full year.
-function energyOf(site, year = YEAR) {
-  if (stageAt(site, year) !== "operating") return null;
-  if (site.mwh !== undefined) return site.mwh;                    // hand-entered (extra/field/outside)
-  const g = (window.GENERATION || {})[`${site.eiaPlantCode}|${site.type}`];
-  return g ? g.mwh : null;
-}
-const energyEst = (site) => site.mwhEst ?? ((window.GENERATION || {})[`${site.eiaPlantCode}|${site.type}`]?.est || false);
 const radiusFor = (mwh) => Math.max(3.2, 3 + 0.24 * Math.sqrt(mwh / 1000));
-function dotRadius(site) {
-  const e = energyOf(site);
-  if (e == null || e <= 0) return site.type === "battery" ? 3.5 : 4.5; // storage, shut down, heat, research, grid
-  return radiusFor(e);
-}
+const openRadius = (s) => (s.output > 0 ? radiusFor(s.output) : s.type === "battery" ? 3.5 : 4.5);
+const RING = 4.5, CLOSED = 4.5;
 
-const HIDDEN = { opacity: 0, fillOpacity: 0 };
-function dotStyle(site, hot) {
-  const stage = stageAt(site, YEAR);
-  if (!stage) return HIDDEN;
-  const c = typeOf(site.type).color;
-  const proposed = stage === "proposed";
-  const retired = stage === "retired";
+// Each dot eases toward what it should be. `ring`, `fill` and `gray` run from 0 to 1:
+// how visible its planned ring is, how far it has opened, how far it has shut down.
+const goalOf = (s, t) => ({
+  ring: s.planned && t >= PLANS_SHOW ? 1 : 0,
+  fill: t >= s.opens ? 1 : 0,
+  gray: t >= s.closes ? 1 : 0
+});
+const soft = (p) => p * p * (3 - 2 * p);   // slow start, slow finish
+function dotLook(m) {
+  const { ring, fill, gray } = m.now, s = m.site, c = rgb(typeOf(s.type).color);
+  const f = soft(fill), gone = soft(gray);
+  const base = s.planned ? lerp(RING * soft(ring), openRadius(s), f) : openRadius(s) * f;
+  const outline = s.planned ? mix(c, WHITE, f) : mix(WHITE, c, gone);   // white outline reads on shaded towns
   return {
-    opacity: 1,
-    radius: dotRadius(site) + (hot ? 2 : 0),
-    // White outline keeps dots readable on top of the shaded towns.
-    color: hot ? "#111" : (proposed || retired ? c : "#ffffff"),
-    weight: hot ? 2 : (retired ? 2.5 : proposed ? 1.5 : 1),
-    fillColor: retired ? "#bdbdbd" : c,
-    fillOpacity: proposed ? 0 : (hot ? 1 : 0.9),
-    dashArray: proposed ? "3 2" : null
+    radius: Math.max(0.01, lerp(base, CLOSED * f, gone)) + (m.hot ? 2 : 0),
+    opacity: clamp01(Math.max(ring, fill) * 2),
+    color: m.hot ? mix(INK, INK, 0) : outline,
+    weight: m.hot ? 2 : s.planned ? lerp(1.5, 1, f) : lerp(1, 2.5, gone),
+    fillColor: mix(c, GRAY, gone),
+    fillOpacity: 0.9 * clamp01(fill * 1.6),
+    dashArray: s.planned && fill < 0.5 ? "3 2" : null
   };
 }
 
 // Biggest first, so small dots draw on top and stay hoverable.
-const sites = [...(window.SITES || []), ...(window.EXTRA_SITES || []), ...(window.FIELD_SITES || [])]
-  .sort((a, b) => (energyOf(b, b.retired ? b.retired - 1 : TODAY) ?? 0) - (energyOf(a, a.retired ? a.retired - 1 : TODAY) ?? 0));
-const markers = sites.map((site) => {
-  const marker = L.circleMarker([site.lat, site.lng], { ...dotStyle(site, false), interactive: false }).addTo(map);
-  marker.setRadius(dotRadius(site));
+const markers = sites.slice().sort((a, b) => (b.output ?? 0) - (a.output ?? 0)).map((site) => ({
+  site, hot: false, now: goalOf(site, T),
+  marker: L.circleMarker([site.lat, site.lng], { interactive: false, radius: 0.01, opacity: 0, fillOpacity: 0 }).addTo(map),
   // Class field sites get a star beside their dot.
-  const star = site.fieldSite
+  star: site.fieldSite
     ? L.marker([site.lat, site.lng], {
-        interactive: false,
+        interactive: false, opacity: 0,
         icon: L.divIcon({ className: "field-star", html: "★", iconSize: [16, 16], iconAnchor: [-4, 14] })
       }).addTo(map)
-    : null;
-  return { site, marker, star, hot: false };
-});
+    : null
+}));
+function drawDot(m) {
+  m.marker.setStyle(dotLook(m));
+  if (m.star) m.star.setOpacity(Math.max(m.now.fill, m.now.ring));
+}
 
 // Sources outside the map area: a badge on the edge pointing toward them,
 // plus their real location and route if you zoom out.
@@ -344,34 +388,30 @@ const outside = (window.OUTSIDE || []).map((src) => {
       iconAnchor: [120, 12]
     })
   });
-  const real = L.layerGroup([
-    L.polyline(src.route, { color, weight: 3, dashArray: "6 5", opacity: 0.9, interactive: false }),
-    L.circleMarker(src.site, {
-      radius: radiusFor(src.mwh), color: "#ffffff", weight: 1.5, fillColor: color, fillOpacity: 0.85, interactive: false
-    }),
-    L.marker(src.site, {
-      interactive: false,
-      icon: L.divIcon({ className: "place-label major", html: src.name, iconSize: [220, 20], iconAnchor: [110, -12] })
-    })
-  ]);
   // Clicking the edge badge zooms out to show where the power really comes from.
   badge.on("click", (e) => {
     L.DomEvent.stopPropagation(e);
     map.flyToBounds(L.latLngBounds([...src.route, [42.36, -71.06]]).pad(0.15), { duration: 1.2 });
   });
-  return { src, badge, real };
+  return {
+    site: src, now: goalOf(src, T), badge,
+    route: L.polyline(src.route, { color, weight: 3, dashArray: "6 5", opacity: 0, interactive: false }).addTo(map),
+    dot: L.circleMarker(src.site, { radius: 0.01, color: "#ffffff", weight: 1.5, fillColor: color, opacity: 0, fillOpacity: 0, interactive: false }).addTo(map),
+    label: L.marker(src.site, {
+      interactive: false, opacity: 0,
+      icon: L.divIcon({ className: "place-label major", html: src.name, iconSize: [220, 20], iconAnchor: [110, -12] })
+    }).addTo(map)
+  };
 });
-
-// Show a far-away source only once it is running. Zoomed out past the study
-// area its real location is in view, so the edge badge comes off.
-function syncOutside() {
-  for (const { src, badge, real } of outside) {
-    const on = stageAt(src, YEAR) === "operating";
-    if (on) real.addTo(map); else map.removeLayer(real);
-    if (on && map.getZoom() >= FIT_ZOOM) badge.addTo(map); else map.removeLayer(badge);
-  }
+function drawOutside(o) {
+  const p = soft(o.now.fill);
+  o.route.setStyle({ opacity: 0.9 * p });
+  o.dot.setStyle({ radius: Math.max(0.01, radiusFor(o.site.mwh) * p), opacity: p, fillOpacity: 0.85 * p });
+  o.label.setOpacity(p);
+  // Zoomed out past the study area the real location is in view, so the edge badge comes off.
+  if (p > 0 && map.getZoom() >= FIT_ZOOM) { o.badge.addTo(map); o.badge.setOpacity(p); } else map.removeLayer(o.badge);
 }
-map.on("zoomend", syncOutside);
+map.on("zoomend", () => outside.forEach(drawOutside));
 
 // ---- Legend and town menu -----------------------------------------------
 
@@ -380,26 +420,23 @@ document.getElementById("legend").innerHTML =
   legendTypes.map((t) =>
     `<span class="key"><i style="background:${typeOf(t).color}"></i>${typeOf(t).label}</span>`
   ).join("") +
-  `<span class="key"><i class="hollow"></i>Planned</span>` +
   `<span class="key"><i class="retired"></i>Shut down</span>` +
   `<span class="key"><b class="star">★</b>Class field site</span>` +
+  `<span class="key"><i class="hollow"></i>Planned (fills in when it's due to open)</span>` +
   `<span class="key size-note">Bigger dot = more energy in a year</span>`;
 
 const townSelect = document.getElementById("town-mode");
 townSelect.innerHTML = Object.entries(TOWN_MODES).map(([k, m]) => `<option value="${k}">${m.label}</option>`).join("");
 function renderRamp() {
   const m = TOWN_MODES[townMode];
-  const el = document.getElementById("town-ramp");
-  if (!m.bins) { el.innerHTML = ""; return; }
+  const box = document.getElementById("town-ramp");
+  if (!m.bins) { box.innerHTML = ""; return; }
   const text = (i) => i === 0 ? "<" + m.fmt(m.bins[0]) : i === m.bins.length ? m.fmt(m.bins.at(-1)) + "+" : m.fmt(m.bins[i - 1]) + "–" + m.fmt(m.bins[i]);
-  el.innerHTML = BIN_OPACITY.map((o, i) => `<span><i style="background:rgba(${m.color},${o})"></i>${text(i)}</span>`).join("") +
+  box.innerHTML = BIN_OPACITY.map((o, i) => `<span><i style="background:rgba(${m.color},${o})"></i>${text(i)}</span>`).join("") +
     `<em>${m.unit}</em>` +
     (townMode === "watts" ? "" : `<span class="nodata"><i></i>Not reported (town-run utility)</span>`);
 }
-townSelect.addEventListener("change", () => {
-  townMode = townSelect.value;
-  renderRamp(); syncTownLayer(); refreshPanel();
-});
+townSelect.addEventListener("change", () => { townMode = townSelect.value; renderRamp(); wake(); });
 
 // ---- Mouse circle and side panel ----------------------------------------
 
@@ -413,6 +450,7 @@ const cursor = L.circleMarker(BOSTON, {
 });
 
 const nearbyEl = document.getElementById("nearby");
+function setHot(m, hot) { if (hot !== m.hot) { m.hot = hot; drawDot(m); } }
 
 function update(latlng) {
   cursor.setLatLng(latlng);
@@ -424,16 +462,17 @@ function update(latlng) {
 
   const inRange = [];
   for (const m of markers) {
-    const hit = stageAt(m.site, YEAR) !== null && near(m.site.lat, m.site.lng, dotRadius(m.site));
-    if (hit !== m.hot) { m.hot = hit; m.marker.setStyle(dotStyle(m.site, hit)); }
+    const stage = stageAt(m.site, T);
+    const hit = stage !== null && near(m.site.lat, m.site.lng, stage === "open" ? openRadius(m.site) : RING);
+    setHot(m, hit);
     if (hit) inRange.push(m.site);
   }
-  const outsideHit = outside.filter(({ src, badge }) =>
-    stageAt(src, YEAR) === "operating" && (
-      (map.hasLayer(badge) && near(src.badgeLat, src.badgeLng, 40)) ||
-      near(src.site[0], src.site[1], 14) ||
-      src.route.some(([la, ln]) => near(la, ln, 6))
-    )).map((o) => o.src);
+  const outsideHit = outside.filter(({ site: s, badge }) =>
+    stageAt(s, T) === "open" && (
+      (map.hasLayer(badge) && near(s.badgeLat, s.badgeLng, 40)) ||
+      near(s.site[0], s.site[1], 14) ||
+      s.route.some(([la, ln]) => near(la, ln, 6))
+    )).map((o) => o.site);
   renderPanel(inRange, outsideHit, townAt(latlng));
 }
 
@@ -448,30 +487,31 @@ const fmtMW = (mw) => (mw >= 10 ? whole(mw) : mw >= 1 ? mw.toFixed(1) : mw.toFix
 // Output for one site: MW for power plants, buildings for geothermal heat.
 const fmtOut = (s) => s.outText ?? (s.mw == null ? `heats ~${s.buildings} buildings` : fmtMW(s.mw));
 function fmtWhen(s) {
-  const stage = stageAt(s, YEAR);
-  if (s.whenText) return s.whenText;
-  if (stage === "retired") return `shut down ${s.retired}`;
-  if (stage === "proposed") return s.year ? `planned for ${s.year}` : "planned";
-  return s.year ? `since ${s.year}` : "operating";
+  const stage = stageAt(s, T);
+  if (s.planned) {
+    const due = s.year ? `${MONTHS[s.month - 1]} ${s.year}` : null;
+    return stage === "open" ? `due to open ${due}` : due ? `planned for ${due}` : "planned, no date";
+  }
+  if (stage === "closed" && !s.whenText) return `shut down ${s.retired}`;
+  return s.whenText ?? (s.year ? `since ${s.year}` : "open");
 }
 
-function townHtml(t) {
-  const s = townSolar(t, YEAR);
-  const about = s.projected ? "~" : "";
-  const solarLine = `Small solar ${YEAR > SOLAR_LAST ? "could make" : "made"} about <b>${s.mwh ? fmtMWh(roundEst(s.mwh)) : "0 MWh"}</b>` +
-    (t.homeMWh ? `, or <b>${about}${pct(s.mwh / t.homeMWh)}</b> of that` : "") + ".";
-  const useLine = t.homeMWh
-    ? `Homes use <b>${fmtMWh(t.homeMWh)}</b> a year (2024).`
+function townHtml(p) {
+  const s = townSolar(p, T), ahead = T > SOLAR_LAST;
+  const useLine = p.homeMWh
+    ? `Homes use <b>${fmtMWh(p.homeMWh)}</b> a year (2024).`
     : `Home use isn't reported: this town runs its own electric utility.`;
-  const until = YEAR <= D.lastOfficial ? D.lastOfficial : YEAR;
-  const newLine = YEAR >= SOLAR_LAST
-    ? `<div class="line">By ${until}, EVs and heat pumps could add about <b>${fmtMWh(roundEst(townNewDemand(t, until)))}</b> (est.).</div>` : "";
+  const solarLine = `Small solar ${ahead ? "could make" : "made"} about <b>${s.mwh >= 5 ? fmtMWh(roundEst(s.mwh)) : "0 MWh"}</b>` +
+    (p.homeMWh ? `, or <b>${ahead ? "~" : ""}${pct(s.mwh / p.homeMWh)}</b> of that` : "") + ".";
+  const until = Math.max(D.lastOfficial, Math.min(yearOf(T), D.lastYear));
+  const newLine = T >= SOLAR_LAST
+    ? `<div class="line">By ${until}, EVs and heat pumps could add about <b>${fmtMWh(roundEst(townNewDemand(p, until)))}</b> (est.).</div>` : "";
   return `<div class="town">
-    <div class="name">${esc(t.town)}</div>
+    <div class="name">${esc(p.town)}</div>
     <div class="line">${useLine}</div>
     <div class="line">${solarLine}</div>
     ${newLine}
-    <div class="note">${whole(s.systems)} small solar systems ${YEAR > SOLAR_LAST ? "as of Jan 2025, grown at the state's forecast rate" : YEAR === SOLAR_LAST ? "as of Jan 2025" : "by the end of " + YEAR}.</div>
+    <div class="note">${ahead ? `${whole(s.systems)} small solar systems as of Jan 2025, grown at the state's forecast rate.` : `About ${whole(s.systems)} small solar systems.`}</div>
   </div>`;
 }
 
@@ -481,6 +521,7 @@ function renderPanel(inRange, outsideHit = [], town = null) {
     return;
   }
   let html = town ? townHtml(town) : "";
+  const outputNow = (s) => (stageAt(s, T) === "open" ? s.output ?? 0 : 0);
 
   for (const src of outsideHit) {
     html += `<div class="site outside">
@@ -500,7 +541,7 @@ function renderPanel(inRange, outsideHit = [], town = null) {
       for (const s of inRange) {
         const t = (totals[s.type] ||= { n: 0, mwh: 0 });
         t.n += 1;
-        t.mwh += Math.max(energyOf(s) ?? 0, 0);
+        t.mwh += Math.max(outputNow(s), 0);
       }
       html += '<div class="totals">' + Object.entries(totals)
         .sort((a, b) => b[1].mwh - a[1].mwh)
@@ -512,12 +553,13 @@ function renderPanel(inRange, outsideHit = [], town = null) {
     // Class field sites first, then the biggest.
     const top = [...inRange.filter((s) => s.fieldSite), ...inRange.filter((s) => !s.fieldSite)].slice(0, 5);
     html += top.map((s) => {
-      const e = energyOf(s);
+      const e = outputNow(s);
+      const progress = s.progress ? `${s.progress.charAt(0).toUpperCase() + s.progress.slice(1)}, so this date could slip.` : "";
       return `<div class="site">
       <div class="name">${esc(s.name)}${s.fieldSite ? ' <span class="tag">★ Class field site</span>' : ""}</div>
       <div class="meta">${typeOf(s.type).label} · ${fmtOut(s)} · ${esc(s.city)}, ${s.state} · ${fmtWhen(s)}</div>
-      ${e > 0 ? `<div class="meta energy">${fmtEnergy(e, energyEst(s))}, enough for ${homes(e)}</div>` : ""}
-      ${s.note ? `<div class="note">${esc(s.note)}${s.approx ? " (Location approximate.)" : ""}</div>` : ""}
+      ${e > 0 ? `<div class="meta energy">${fmtEnergy(e, isEstimate(s))}, enough for ${homes(e)}</div>` : ""}
+      ${s.note || progress ? `<div class="note">${esc(s.note ?? progress)}${s.approx ? " (Location approximate.)" : ""}</div>` : ""}
     </div>`;
     }).join("");
     if (inRange.length > top.length) {
@@ -534,7 +576,7 @@ function refreshPanel() {
   const spot = hover || pinned;
   if (spot) return update(spot);
   map.removeLayer(cursor);
-  for (const m of markers) if (m.hot) { m.hot = false; m.marker.setStyle(dotStyle(m.site, false)); }
+  markers.forEach((m) => setHot(m, false));
   renderPanel([], [], townAt(L.latLng(BOSTON)));   // nothing chosen yet: start with Boston
 }
 map.on("mousemove", (e) => { hover = e.latlng; refreshPanel(); });
@@ -543,126 +585,208 @@ map.on("click", (e) => { pinned = e.latlng; refreshPanel(); });
 // Re-check after zooming or panning, since the circle now covers a different patch of ground.
 map.on("zoomend moveend", () => refreshPanel());
 
-// ---- Year slider, demand chart, supply bar ------------------------------
+// ---- Story, demand chart, supply bar ------------------------------------
 
 const el = (id) => document.getElementById(id);
-const bigSolar = (y) => sites.filter((s) => s.type === "solar" && stageAt(s, y) === "operating").length;
-const smallSolar = (y) => townsInArea.reduce((n, t) => n + townSolar(t, Math.min(y, SOLAR_LAST)).systems, 0);
 
-// One-line story for the years where something happened. Sources: see sources.html.
-const EVENTS = {
-  2010: ["Rooftop solar is barely a thing", "Two nuclear plants, Seabrook and Pilgrim, make almost all the clean power on this map."],
-  2018: ["Pilgrim's last full year", "The Plymouth nuclear plant makes 4.4 million MWh, then closes the next spring."],
-  2019: ["Pilgrim shuts down", "Massachusetts' last nuclear plant closes on May 31. Its dot turns gray."],
-  2020: ["Demand hits its low point", "Greater Boston uses less electricity than in any other year since 2004."],
-  2025: ["Demand is creeping back up", "It's still 10% below the 2007 record. The grid operator credits mostly energy efficiency, plus rooftop solar."],
-  2026: ["Two giants switch on", "The Québec hydro line (January) and Vineyard Wind (October) more than double the clean power on this map."],
-  2027: ["Batteries are next", "Three planned batteries in Chelsea, Medway and Uxbridge could deliver up to 700 MW for short stretches. They store power; they don't make it."],
-  2029: ["One data center, 91,000 homes' worth", "The grid operator expects a single large project in the Boston zone to use 623,000 MWh a year."],
-  2035: ["EVs and heat pumps drive the growth", "They add 2.4 million MWh in Greater Boston. This map has no big clean source confirmed to open after 2026."],
-  2037: ["A new record", "Greater Boston passes its 2007 peak. The forecast shows demand growing every year from here."],
-  2045: ["The long view", "EVs and heat pumps add 7 million MWh in Greater Boston. This far out, treat it as a rough guide."]
-};
-function storyFor(y) {
-  if (EVENTS[y]) return EVENTS[y];
-  if (y <= D.lastActual) return [`${whole(smallSolar(y))} small solar systems`, `They join ${bigSolar(y)} larger solar sites in the area.`];
-  const d = D.bostonDrivers[y];
-  return ["Demand keeps climbing",
-    `New since 2026 in Greater Boston: EVs ${million(d.ev)}, heat pumps ${million(d.hp)}, data center ${million(d.data)} million MWh.`];
+// What happened, and when. Each stays up until the next one. Sources: see sources.html.
+const STORY = [
+  [2010, "Rooftop solar is barely a thing", "Two nuclear plants, Seabrook and Pilgrim, make almost all the clean power on this map."],
+  [2015, "The rooftop solar boom", "More small solar goes up in this area in 2015 and 2016 than in any other years on record."],
+  [2018, "Pilgrim's last full year", "The Plymouth nuclear plant makes 4.4 million MWh, then closes the next spring."],
+  [2019.41, "Pilgrim shuts down", "Massachusetts' last nuclear plant closes on May 31. Its dot shrinks and turns gray."],
+  [2020.5, "Demand hits its low point", "Greater Boston uses less electricity in 2020 than in any other year since 2004."],
+  [2024.6, "Demand creeps back up", "It's still 10% below the 2007 record. The grid operator credits mostly energy efficiency, plus rooftop solar."],
+  [2026, "The Québec line switches on", "From January 2026, a new power line can bring Canadian hydropower south through Maine."],
+  [2026.8, "Vineyard Wind hits full power", "With the Québec line, it more than doubles the clean power on this map in a single year."],
+  [2027.2, "Big batteries fill in", "Uxbridge and Chelsea are due in 2027, after Medway in 2026. They store power; they don't make it."],
+  [2028.9, "One data center, 91,000 homes' worth", "The grid operator expects a single large project in the Boston zone to use 623,000 MWh a year."],
+  [2032, "EVs and heat pumps drive growth", "By 2035 they add 2.4 million MWh in Greater Boston. No big clean source on this map is confirmed after 2026."],
+  [2037, "A new record", "Greater Boston passes its 2007 peak. The forecast shows demand growing every year from here."],
+  [2042, "The long view", "By 2045, EVs and heat pumps add 7 million MWh in Greater Boston. This far out, treat it as a rough guide."]
+];
+let storyAt = -1;
+function drawStory(t, instant) {
+  let i = 0;
+  while (i + 1 < STORY.length && t >= STORY[i + 1][0]) i++;
+  if (i === storyAt) return;
+  storyAt = i;
+  const box = el("story-text");
+  const fill = () => { el("story-head").textContent = STORY[storyAt][1]; el("story-body").textContent = STORY[storyAt][2]; box.classList.remove("out"); };
+  if (instant) return fill();
+  box.classList.add("out");
+  clearTimeout(drawStory.timer);
+  drawStory.timer = setTimeout(fill, 200);
 }
 
-// Clean energy from the sites on this map in a given year, GWh, by group.
-function cleanOnMap(y) {
-  const g = { nuclear: 0, imported: 0, offshore: 0, local: 0 };
-  for (const s of sites) {
-    const e = energyOf(s, y);
-    if (e > 0) g[s.type === "nuclear" ? "nuclear" : "local"] += e / 1000;
+const bigSolar = markers.filter((m) => m.site.type === "solar" && !m.site.planned);
+function tickerFor(t) {
+  if (t < 2026.2) {
+    const n = townsInArea.reduce((sum, p) => sum + townSolar(p, t).systems, 0);
+    const big = bigSolar.filter((m) => t >= m.site.opens).length;
+    return `<b>${whole(n)}</b> small solar systems and <b>${big}</b> larger solar site${big === 1 ? "" : "s"} in this area`;
   }
-  for (const { src } of outside) {
-    if (stageAt(src, y) === "operating") g[src.type === "offshore wind" ? "offshore" : "imported"] += src.mwh / 1000;
-  }
-  return g;
+  const d = (k) => yearly(Object.fromEntries(Object.entries(D.bostonDrivers).map(([y, v]) => [y, v[k]])), t);
+  return `New demand in Greater Boston: EVs <b>${million(d("ev"))}</b>, heat pumps <b>${million(d("hp"))}</b>, data center <b>${million(d("data"))}</b> million MWh`;
 }
 
-// Demand line chart (Greater Boston zone, million MWh).
-const CW = 330, CH = 132, PAD = { l: 22, r: 8, t: 8, b: 18 }, Y0 = 20000, Y1 = 32000;
-const cx = (y) => PAD.l + ((y - D.firstYear) / (LAST_YEAR - D.firstYear)) * (CW - PAD.l - PAD.r);
+// Demand line chart (Greater Boston zone, million MWh). The part up to the current
+// moment is drawn strong; what's ahead stays faint.
+const CW = 330, CH = 132, PAD = { l: 22, r: 8, t: 8, b: 18 }, Y0 = 20000, Y1 = 32000, X0 = D.firstYear + 0.5, X1 = D.lastYear + 0.5;
+const cx = (t) => PAD.l + ((Math.min(Math.max(t, X0), X1) - X0) / (X1 - X0)) * (CW - PAD.l - PAD.r);
 const cy = (v) => PAD.t + (1 - (v - Y0) / (Y1 - Y0)) * (CH - PAD.t - PAD.b);
 const path = (a, b) => {
   const pts = [];
-  for (let y = a; y <= b; y++) pts.push(`${cx(y).toFixed(1)},${cy(D.boston[y]).toFixed(1)}`);
+  for (let y = a; y <= b; y++) pts.push(`${cx(y + 0.5).toFixed(1)},${cy(D.boston[y]).toFixed(1)}`);
   return "M" + pts.join("L");
 };
 const RECORD = D.boston[2007];
+const lines = `<path d="${path(D.firstYear, D.lastActual)}" stroke="#3a3f45"/>
+  <path d="${path(D.lastActual, D.lastOfficial)}" stroke="#d1495b"/>
+  <path d="${path(D.lastOfficial, D.lastYear)}" stroke="#d1495b" stroke-dasharray="3 3"/>`;
 el("demand-chart").innerHTML = `
   <svg viewBox="0 0 ${CW} ${CH}" role="img" aria-label="Greater Boston electricity demand from 2004 to 2045: down from a 2007 record, rising again after 2026">
-    <rect x="${cx(D.lastActual)}" y="${PAD.t}" width="${cx(LAST_YEAR) - cx(D.lastActual)}" height="${CH - PAD.t - PAD.b}" fill="#f4f6f5"/>
+    <defs><clipPath id="so-far"><rect id="so-far-rect" x="0" y="0" height="${CH}" width="${CW}"/></clipPath></defs>
+    <rect x="${cx(D.lastActual + 0.5)}" y="${PAD.t}" width="${cx(X1) - cx(D.lastActual + 0.5)}" height="${CH - PAD.t - PAD.b}" fill="#f4f6f5"/>
     ${[20, 24, 28, 32].map((v) => `<line x1="${PAD.l}" x2="${CW - PAD.r}" y1="${cy(v * 1000)}" y2="${cy(v * 1000)}" stroke="#ececec"/>
       <text x="${PAD.l - 5}" y="${cy(v * 1000) + 3}" text-anchor="end">${v}</text>`).join("")}
-    <line x1="${cx(2007)}" x2="${CW - PAD.r}" y1="${cy(RECORD)}" y2="${cy(RECORD)}" stroke="#b9b9b9" stroke-dasharray="2 3"/>
-    <text x="${cx(2012.5)}" y="${cy(RECORD) - 4}">2007 record</text>
-    <path d="${path(D.firstYear, D.lastActual)}" fill="none" stroke="#3a3f45" stroke-width="2"/>
-    <path d="${path(D.lastActual, D.lastOfficial)}" fill="none" stroke="#d1495b" stroke-width="2"/>
-    <path d="${path(D.lastOfficial, LAST_YEAR)}" fill="none" stroke="#d1495b" stroke-width="2" stroke-dasharray="3 3"/>
-    ${[2005, 2015, 2025, 2035, 2045].map((y) => `<text x="${cx(y)}" y="${CH - 4}" text-anchor="${y === 2045 ? "end" : "middle"}">${y}</text>`).join("")}
+    <line x1="${cx(2007.5)}" x2="${CW - PAD.r}" y1="${cy(RECORD)}" y2="${cy(RECORD)}" stroke="#b9b9b9" stroke-dasharray="2 3"/>
+    <text x="${cx(2013)}" y="${cy(RECORD) - 4}">2007 record</text>
+    <g fill="none" stroke-width="2" opacity="0.3">${lines}</g>
+    <g fill="none" stroke-width="2.25" clip-path="url(#so-far)">${lines}</g>
+    ${[2005, 2015, 2025, 2035, 2045].map((y) => `<text x="${cx(y + 0.5)}" y="${CH - 4}" text-anchor="${y === 2045 ? "end" : "middle"}">${y}</text>`).join("")}
     <line id="year-line" y1="${PAD.t}" y2="${CH - PAD.b}" stroke="#1f8a5b"/>
     <circle id="year-dot" r="4" fill="#1f8a5b" stroke="#fff" stroke-width="1.5"/>
   </svg>`;
 
-const BAR_MAX = D.newEngland[LAST_YEAR];
+// Clean energy from the sites on this map, GWh, by group. A site that is still
+// growing in (or fading out) counts in proportion, so the bar glides.
+function cleanOnMap() {
+  const g = { nuclear: 0, imported: 0, offshore: 0, local: 0 };
+  for (const { site: s, now } of markers) {
+    if (s.output > 0) g[s.type === "nuclear" ? "nuclear" : "local"] += (s.output / 1000) * soft(now.fill) * (1 - soft(now.gray));
+  }
+  for (const { site: s, now } of outside) g[s.type === "offshore wind" ? "offshore" : "imported"] += (s.mwh / 1000) * soft(now.fill);
+  return g;
+}
+const BAR_MAX = D.newEngland[D.lastYear];
 const GROUPS = [
   ["nuclear", "#c2185b", "Nuclear"], ["imported", "#14918f", "Québec hydro"],
   ["offshore", "#2f7fc1", "Offshore wind"], ["local", "#e0a100", "Local sites"]
 ];
-
-function setYear(y) {
-  YEAR = y;
-  el("year").value = y;
-  el("year").setAttribute("aria-valuetext", String(y));
-  el("year-label").textContent = y;
-  el("year-kind").textContent = y <= D.lastActual ? "actual" : y === TODAY ? "this year" : y <= D.lastOfficial ? "forecast" : "long-range forecast";
-
-  const [head, body] = storyFor(y);
-  el("story-head").textContent = head;
-  el("story-body").textContent = body;
-
-  const v = D.boston[y];
-  const vs = Math.round((v / D.boston[D.lastActual] - 1) * 100);
-  el("demand-value").textContent = `${million(v)} million MWh`;
-  el("demand-change").textContent = y === D.lastActual ? "" : vs === 0 ? "about the same as 2025" : `${vs > 0 ? "+" : "−"}${Math.abs(vs)}% vs. 2025`;
-  el("year-line").setAttribute("x1", cx(y)); el("year-line").setAttribute("x2", cx(y));
-  el("year-dot").setAttribute("cx", cx(y)); el("year-dot").setAttribute("cy", cy(v));
-
-  const g = cleanOnMap(y);
-  const clean = g.nuclear + g.imported + g.offshore + g.local;
-  const ne = D.newEngland[y];
-  el("supply-share").textContent = `${Math.round((clean / ne) * 100)}%`;
-  el("supply-bar").style.width = `${(ne / BAR_MAX) * 100}%`;
-  el("supply-bar").innerHTML = GROUPS.map(([k, c, label]) =>
-    g[k] > 0 ? `<i style="width:${(g[k] / ne) * 100}%;background:${c}" title="${label}: ${million(g[k])} million MWh"></i>` : "").join("");
-  el("supply-text").textContent = `That's ${million(clean)} of ${million(ne, 0)} million MWh.`;
-
-  markers.forEach((m) => {
-    m.marker.setStyle(dotStyle(m.site, m.hot));
-    if (m.star) m.star.setOpacity(stageAt(m.site, y) ? 1 : 0);
-  });
-  syncOutside(); syncTownLayer(); refreshPanel();
-}
+el("supply-bar").innerHTML = GROUPS.map(([k, c]) => `<i id="bar-${k}" style="background:${c}"></i>`).join("");
 el("supply-key").innerHTML = GROUPS.map(([, c, label]) => `<span><i style="background:${c}"></i>${label}</span>`).join("");
 
-let timer = null;
-function stop() { clearInterval(timer); timer = null; el("play").textContent = "▶"; el("play").setAttribute("aria-label", "Play through the years"); }
+const put = (node, text) => { if (node.textContent !== text) node.textContent = text; };
+function drawFacts(t, moving) {
+  const y = Math.min(yearOf(t), D.lastYear);
+  put(el("year-label"), String(y));
+  const kind = y <= D.lastActual ? "actual" : y === yearOf(NOW) ? "this year" : y <= D.lastOfficial ? "forecast" : "long-range forecast";
+  put(el("year-kind"), moving ? kind : `${monthOf(t)}, ${kind}`);
+
+  const v = yearly(D.boston, t), vs = Math.round((v / D.boston[D.lastActual] - 1) * 100);
+  put(el("demand-value"), `${million(v)} million MWh`);
+  put(el("demand-change"), vs === 0 ? "level with 2025" : `${vs > 0 ? "+" : "−"}${Math.abs(vs)}% vs. 2025`);
+  const x = cx(t);
+  el("year-line").setAttribute("x1", x); el("year-line").setAttribute("x2", x);
+  el("year-dot").setAttribute("cx", x); el("year-dot").setAttribute("cy", cy(v));
+  el("so-far-rect").setAttribute("width", x);
+
+  const g = cleanOnMap(), clean = g.nuclear + g.imported + g.offshore + g.local, ne = yearly(D.newEngland, t);
+  put(el("supply-share"), `${Math.round((clean / ne) * 100)}%`);
+  put(el("supply-text"), `That's ${million(clean)} of ${million(ne, 0)} million MWh.`);
+  el("supply-bar").style.width = `${(ne / BAR_MAX) * 100}%`;
+  for (const [k] of GROUPS) el("bar-" + k).style.width = `${(g[k] / ne) * 100}%`;
+  el("ticker").innerHTML = tickerFor(t);
+}
+
+// ---- Motion --------------------------------------------------------------
+// One loop moves everything. T chases `goal` (where the slider is), and each dot,
+// town and bar chases what it should be at T, so nothing ever snaps.
+
+const slider = el("year");
+let goal = NOW, playing = false, frameId = 0, last = 0, panelDue = 0;
+
+// Playback slows down around each story so there's time to read it.
+const pace = (t) => {
+  let near = 0;
+  for (const [at] of STORY) near = Math.max(near, Math.exp(-(((t - at - 0.3) / 0.55) ** 2)));
+  return 1.15 / (1 + 2.4 * near);               // years per second
+};
+
+// Move state `now` toward `want`; returns true while there's still ground to cover.
+function ease(now, want, k) {
+  let busy = false;
+  for (const key in want) {
+    const gap = want[key] - now[key];
+    if (gap === 0) continue;
+    now[key] = Math.abs(gap) < 0.004 ? want[key] : now[key] + gap * k;
+    busy = true;
+  }
+  return busy;
+}
+
+function draw(t, dt) {
+  let busy = false;
+  const k = dt === Infinity ? 1 : 1 - Math.exp(-dt / 210);
+  for (const m of markers) if (ease(m.now, goalOf(m.site, t), k)) { drawDot(m); busy = true; }
+  for (const o of outside) if (ease(o.now, goalOf(o.site, t), k)) { drawOutside(o); busy = true; }
+  const kt = dt === Infinity ? 1 : 1 - Math.exp(-dt / 120);
+  for (const s of townShapes) {
+    const want = townTarget(s.p, t);
+    if (!s.shown) s.shown = want.slice();
+    else if (ease(s.shown, want, kt)) busy = true;
+    else if (s.drawn) continue;
+    s.drawn = true;
+    const [r, g, b, a] = s.shown;
+    s.layer.setStyle({ fillColor: `rgb(${Math.round(r)},${Math.round(g)},${Math.round(b)})`, fillOpacity: a });
+  }
+  return busy;
+}
+
+function frame(time) {
+  const dt = Math.min(Math.max(time - last, 0), 64);
+  last = time;
+  if (playing) {
+    goal = Math.min(goal + (dt / 1000) * pace(goal), END);
+    slider.value = goal;
+    if (goal >= END) stop();
+  }
+  const gap = goal - T;
+  T = Math.abs(gap) < 0.003 ? goal : T + gap * (1 - Math.exp(-dt / 140));
+  const busy = draw(T, dt) || T !== goal || playing;
+  drawFacts(T, busy);
+  drawStory(T);
+  if (time >= panelDue || !busy) { panelDue = time + 120; refreshPanel(); }
+  slider.setAttribute("aria-valuetext", `${monthOf(T)} ${yearOf(T)}`);
+  frameId = busy ? requestAnimationFrame(frame) : 0;
+}
+function wake() {
+  if (frameId) return;
+  last = performance.now();
+  frameId = requestAnimationFrame(frame);
+}
+function moveTo(t) { goal = Math.min(Math.max(t, FIRST), END); slider.value = goal; wake(); }
+
+function stop() { playing = false; el("play").textContent = "▶"; el("play").setAttribute("aria-label", "Play through the years"); }
 el("play").addEventListener("click", () => {
-  if (timer) return stop();
-  if (YEAR >= LAST_YEAR) setYear(FIRST_YEAR);
+  if (playing) return stop();
+  if (goal >= END) { goal = FIRST; }
+  playing = true;
   el("play").textContent = "❚❚"; el("play").setAttribute("aria-label", "Pause");
-  timer = setInterval(() => {
-    setYear(YEAR + 1);
-    if (YEAR >= LAST_YEAR) stop();
-  }, 900);
+  wake();
 });
-el("year").min = FIRST_YEAR; el("year").max = LAST_YEAR;
-el("year").addEventListener("input", (e) => { stop(); setYear(Number(e.target.value)); });
+slider.min = FIRST; slider.max = END; slider.step = 0.01;
+slider.addEventListener("input", () => { stop(); goal = Number(slider.value); wake(); });
+// Arrow keys move a whole year at a time.
+slider.addEventListener("keydown", (e) => {
+  const by = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 5, PageDown: -5 }[e.key];
+  if (!by) return;
+  e.preventDefault(); stop(); moveTo(goal + by);
+});
+// Year marks under the slider, lined up with the thumb.
+el("year-ticks").innerHTML = [2010, 2015, 2020, 2025, 2030, 2035, 2040, 2045].map((y) =>
+  `<span style="left:calc(8px + (100% - 16px) * ${(y - FIRST) / (END - FIRST)})">${y}</span>`).join("");
 
 // ---- First view ---------------------------------------------------------
 
@@ -676,7 +800,7 @@ function frameStudyArea() {
   const left = phone ? 0 : 332;
   const right = threeColumn ? size.x - 372 : size.x;
   const top = phone ? el("panel").offsetHeight + 16 : 0;
-  const bottom = bars.top - 8;
+  const bottom = bars.top - 4;
   if (phone) {   // too little room for the whole area, so center on Boston
     const b = map.latLngToContainerPoint(BOSTON);
     map.panBy([b.x - size.x / 2, b.y - (top + bottom) / 2], { animate: false });
@@ -686,10 +810,17 @@ function frameStudyArea() {
   const se = map.latLngToContainerPoint(STUDY_AREA.getSouthEast());
   const dx = (nw.x + se.x) / 2 - (left + right) / 2;
   // Keep the top edge in view if the whole area doesn't fit.
-  const dy = se.y - nw.y + 20 > bottom - top ? nw.y - (top + 26) : (nw.y + se.y) / 2 - (top + bottom) / 2;
+  const dy = se.y - nw.y + 20 > bottom - top ? nw.y - (top + 18) : (nw.y + se.y) / 2 - (top + bottom) / 2;
   map.panBy([dx, dy], { animate: false });
 }
+
 if (window.matchMedia("(max-width: 899px)").matches) el("legend-box").open = false;
 renderRamp();
-setYear(TODAY);
+slider.value = NOW;
+draw(T, Infinity);
+markers.forEach(drawDot);
+outside.forEach(drawOutside);
+drawFacts(T, false);
+drawStory(T, true);
+refreshPanel();
 frameStudyArea();
