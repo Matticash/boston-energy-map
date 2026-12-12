@@ -2279,13 +2279,15 @@ window.SITES = [
   "city": "Concord",
   "state": "MA",
   "type": "solar",
-  "stage": "operating",
+  "stage": "retired",
   "mw": 1.5,
   "year": 2014,
   "month": 4,
   "lat": 42.444,
   "lng": -71.335,
-  "eiaPlantCode": 59768
+  "eiaPlantCode": 59768,
+  "retired": 2026,
+  "retiredMonth": 9
  },
  {
   "name": "Charlestown Wind Turbine",

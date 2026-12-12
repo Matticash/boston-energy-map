@@ -237,6 +237,8 @@ function shadeFor(v, bins, ramp) {
   const [a, b, c, d] = bins;
   const xs = [0, a / 2, (a + b) / 2, (b + c) / 2, (c + d) / 2, d + (d - c) / 2];
   const ys = [[...ramp[0].slice(0, 3), 0], ...ramp];   // nothing at all = no color
+  // Below the first shade, color comes in fast, so a town with a little solar doesn't look like it has none.
+  if (v < xs[1]) return [...ramp[0].slice(0, 3), ramp[0][3] * Math.sqrt(v / xs[1])];
   for (let i = 1; i < xs.length; i++) if (v <= xs[i]) return ys[i].map((to, j) => lerp(ys[i - 1][j], to, (v - xs[i - 1]) / (xs[i] - xs[i - 1])));
   return ys.at(-1);
 }
@@ -436,8 +438,7 @@ function renderRamp() {
   if (!m.bins) { box.innerHTML = ""; return; }
   const text = (i) => i === 0 ? "<" + m.fmt(m.bins[0]) : i === m.bins.length ? m.fmt(m.bins.at(-1)) + "+" : m.fmt(m.bins[i - 1]) + "–" + m.fmt(m.bins[i]);
   box.innerHTML = m.ramp.map((c, i) => `<span><i style="background:rgba(${c})"></i>${text(i)}</span>`).join("") +
-    `<em>${m.unit}</em>` +
-    (townMode === "watts" ? "" : `<span class="nodata"><i></i>Not reported (town-run utility)</span>`);
+    `<em>${m.unit}</em>`;
 }
 townSelect.addEventListener("change", () => { townMode = townSelect.value; renderRamp(); wake(); });
 
@@ -499,13 +500,18 @@ function fmtWhen(s) {
   return s.whenText ?? (s.year ? `since ${s.year}` : "open");
 }
 
+const GOAL_LAW = 2021.23;   // Massachusetts climate law signed March 26, 2021 (G.L. c. 25A, s. 11F 3/4)
 function townHtml(p) {
   const s = townSolar(p, T), ahead = T > SOLAR_LAST;
-  const useLine = p.homeMWh
-    ? `Homes use <b>${fmtMWh(p.homeMWh)}</b> a year (2024).`
-    : `Home use isn't reported: this town runs its own electric utility.`;
+  // 38 towns are served by town-run electric utilities. Some of those report home use only for a
+  // group of towns, or not at all, so it is estimated (see tools/add_town_utilities.py).
+  const est = p.utilStat === "split" || p.utilStat === "average";
+  const useLine = est ? `Homes use about <b>${fmtMWh(roundEst(p.homeMWh))}</b> a year (2024 est.).`
+    : `Homes use <b>${fmtMWh(p.homeMWh)}</b> a year (2024).`;
+  const utility = p.utilStat
+    ? `<div class="note">${p.solarOld ? "Solar records here mostly stop in 2019, so the real total is likely higher. " : ""}Served by a town-run electric utility${T >= GOAL_LAW ? ", which by state law must sell 50% carbon-free power by 2030 and reach net zero by 2050" : ""}.</div>` : "";
   const solarLine = `Small solar ${ahead ? "could make" : "made"} about <b>${s.mwh >= 5 ? fmtMWh(roundEst(s.mwh)) : "0 MWh"}</b>` +
-    (p.homeMWh ? `, or <b>${ahead ? "~" : ""}${pct(s.mwh / p.homeMWh)}</b> of that` : "") + ".";
+    (p.homeMWh && s.mwh >= 5 ? `, or <b>${ahead || est ? "~" : ""}${pct(s.mwh / p.homeMWh)}</b> of that` : "") + ".";
   const until = Math.max(D.lastOfficial, Math.min(yearOf(T), D.lastYear));
   const newLine = T >= SOLAR_LAST
     ? `<div class="line">By ${until}, EVs and heat pumps could add about <b>${fmtMWh(roundEst(townNewDemand(p, until)))}</b> (est.).</div>` : "";
@@ -515,6 +521,7 @@ function townHtml(p) {
     <div class="line">${solarLine}</div>
     ${newLine}
     <div class="note">${ahead ? `${whole(s.systems)} small solar systems as of Jan 2025, grown at the state's forecast rate.` : `About ${whole(s.systems)} small solar systems.`}</div>
+    ${utility}
   </div>`;
 }
 
@@ -626,7 +633,7 @@ const bigSolar = markers.filter((m) => m.site.type === "solar" && !m.site.planne
 function tickerFor(t) {
   if (t < 2026.2) {
     const n = townsInArea.reduce((sum, p) => sum + townSolar(p, t).systems, 0);
-    const big = bigSolar.filter((m) => t >= m.site.opens).length;
+    const big = bigSolar.filter((m) => t >= m.site.opens && t < m.site.closes).length;
     return `<b>${whole(n)}</b> small solar systems and <b>${big}</b> larger solar site${big === 1 ? "" : "s"} in this area`;
   }
   const d = (k) => yearly(Object.fromEntries(Object.entries(D.bostonDrivers).map(([y, v]) => [y, v[k]])), t);

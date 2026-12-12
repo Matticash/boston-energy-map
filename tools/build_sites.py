@@ -27,6 +27,8 @@ UPDATES = {
     69723: ("proposed", 2027, 4, "more than half built as of September 2026"),   # Taft BESS, Uxbridge
     69721: ("proposed", 2027, 12, "still waiting for approvals as of September 2026"),  # Energizar BESS, Chelsea
 }
+# Concord's old landfill array came down in fall 2026 to make room for a bigger one (see data/extra.js).
+RETIRED = {59768: (2026, 9)}   # plant code: (year, month)
 df = df[df["category"].isin(KEEP)].copy()
 df["type"] = df["category"].map(KEEP)
 
@@ -49,6 +51,7 @@ for r in df.sort_values("mw", ascending=False).itertuples():
         "lng": round(float(r.Longitude), 5),
         "eiaPlantCode": int(r._1),
         **({"progress": UPDATES[int(r._1)][3]} if int(r._1) in UPDATES and UPDATES[int(r._1)][3] else {}),
+        **({"stage": "retired", "retired": RETIRED[int(r._1)][0], "retiredMonth": RETIRED[int(r._1)][1]} if int(r._1) in RETIRED else {}),
     })
 missing = set(UPDATES) - {s["eiaPlantCode"] for s in sites}
 assert not missing, f"update for a plant that isn't on the map: {missing}"

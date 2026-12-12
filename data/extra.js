@@ -105,5 +105,17 @@ window.EXTRA_SITES = [
       "https://www.publicpower.org/periodical/article/operationally-challenged-hull-wind-ii-turbine-taken-down",
       "https://www.eia.gov/electricity/data/eia860/"
     ]
+  },
+  {
+    name: "Concord landfill solar (rebuild)",
+    city: "Concord", state: "MA",
+    type: "solar", stage: "proposed", year: 2027, month: 1,
+    mw: 4, // town light board, July 2026: 2.5 MW on top of the old 1.5 MW. The Concord Bridge said about 4.5 MW in October.
+    lat: 42.444, lng: -71.335, // same spot as the old array, EIA plant 59768
+    note: "Replaces the old 1.5 MW solar farm here, whose panels came down in fall 2026. The town expects the new ones by the end of January 2027. A 5 MW battery is planned too.",
+    sources: [
+      "https://www.concordma.gov/DocumentCenter/View/62488/2026-07-08-Light-Board-Agenda-with-Meeting-Materials",
+      "https://now.solar/2026/10/10/ray-of-light-landfill-solar-project-advances-as-others-lag-the-concord-bridge/"
+    ]
   }
 ];

@@ -148,8 +148,6 @@ html, body {
 #town-ramp span { display: inline-flex; align-items: center; gap: 4px; }
 #town-ramp i { display: inline-block; width: 14px; height: 10px; border: 1px solid #dcdcdc; }
 #town-ramp em { font-style: normal; }
-#town-ramp .nodata { width: 100%; }
-#town-ramp .nodata i { background: rgba(158, 158, 158, 0.3); }
 
 #legend-box summary { font-size: 12px; font-weight: 600; cursor: pointer; margin-bottom: 6px; }
 #legend b.star { color: #c62828; font-size: 12px; }
