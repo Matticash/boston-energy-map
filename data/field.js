@@ -8,12 +8,12 @@ window.FIELD_SITES = [
   {
     name: "Newton North High School solar canopy",
     city: "Newtonville (Newton)", state: "MA",
-    type: "solar", stage: "operating", year: 2021, month: 10,
+    type: "solar", stage: "operating", year: 2021, month: 11,
     mw: null, outText: "parking-lot canopy", mwh: 354, mwhEst: true, // city design estimate, 354,392 kWh/yr
-    whenText: "since fall 2021",
+    whenText: "since November 2021",
     lat: 42.346953, lng: -71.206557,
     fieldSite: true,
-    note: "Ameresco parking-lot canopy on Walnut St, one of two at the school, built in Newton's Phase 3 solar program. Planned for 2020, it came online in fall 2021. The school also has a 263 kW rooftop array from 2014.",
+    note: "Ameresco parking-lot canopy on Walnut St, one of two at the school, built in Newton's Phase 3 solar program. Planned for 2020, it came online in November 2021. The school also has a 263 kW rooftop array from 2014.",
     sources: [
       "https://www.bostonglobe.com/2021/12/01/metro/steel-costs-contract-issues-delay-10-solar-projects-newton/",
       "https://apps2.newtonma.gov/apps/Friday%20Packet%20Archives/2020/02-14-20%20Friday%20Packet/02-05-2020%20Public%20Facilities%20Committee%20Report%20.pdf",
