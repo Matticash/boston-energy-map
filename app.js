@@ -205,43 +205,46 @@ const townNewDemand = (town, year) =>
   ((D.maDrivers[year].ev + D.maDrivers[year].hp) * 1000 * town.pop) / D.maPopulation;
 
 const pct = (v) => (v >= 0.1 ? Math.round(v * 100) : (v * 100).toFixed(1)) + "%";
+// Five legend shades, light to dark, as [red, green, blue, opacity]. Solar runs from pale
+// yellow to burnt orange so a town visibly changes color as panels go up.
+const SOLAR_RAMP = [[255, 233, 150, 0.45], [255, 209, 77, 0.6], [251, 170, 32, 0.68], [235, 124, 14, 0.74], [199, 82, 10, 0.8]];
+const USE_RAMP = [0.08, 0.2, 0.34, 0.48, 0.64].map((a) => [63, 81, 181, a]);
 const TOWN_MODES = {
   share: {
     label: "Small solar as a share of home use",
-    color: [224, 161, 0], bins: [0.05, 0.1, 0.15, 0.2], unit: "of home use",
+    ramp: SOLAR_RAMP, bins: [0.05, 0.1, 0.15, 0.2], unit: "of home use",
     value: (p, t) => (p.homeMWh ? townSolar(p, t).mwh / p.homeMWh : null),
     fmt: (b) => `${Math.round(b * 100)}%`
   },
   use: {
     label: "Home electricity use per person",
-    color: [63, 81, 181], bins: [2000, 2500, 3000, 3500], unit: "kWh a year (2024)",
+    ramp: USE_RAMP, bins: [2000, 2500, 3000, 3500], unit: "kWh a year (2024)",
     value: (p) => (p.homeMWh && p.pop ? (p.homeMWh * 1000) / p.pop : null),
     fmt: (b) => b.toLocaleString("en-US")
   },
   watts: {
     label: "Small solar per person",
-    color: [224, 161, 0], bins: [50, 100, 200, 400], unit: "watts",
+    ramp: SOLAR_RAMP, bins: [50, 100, 200, 400], unit: "watts",
     value: (p, t) => (p.pop ? (townSolar(p, t).kw * 1000) / p.pop : null),
     fmt: (b) => String(b)
   },
   none: { label: "No town shading" }
 };
-const BIN_OPACITY = [0.05, 0.13, 0.22, 0.32, 0.44];
 let townMode = "share";
 
-// Shade strength slides smoothly with the value. Each legend color is the middle of its range.
-function shadeFor(v, bins) {
+// The shade slides smoothly with the value. Each legend color is the middle of its range.
+function shadeFor(v, bins, ramp) {
   const [a, b, c, d] = bins;
   const xs = [0, a / 2, (a + b) / 2, (b + c) / 2, (c + d) / 2, d + (d - c) / 2];
-  const ys = [0, ...BIN_OPACITY];
-  for (let i = 1; i < xs.length; i++) if (v <= xs[i]) return lerp(ys[i - 1], ys[i], (v - xs[i - 1]) / (xs[i] - xs[i - 1]));
+  const ys = [[...ramp[0].slice(0, 3), 0], ...ramp];   // nothing at all = no color
+  for (let i = 1; i < xs.length; i++) if (v <= xs[i]) return ys[i].map((to, j) => lerp(ys[i - 1][j], to, (v - xs[i - 1]) / (xs[i] - xs[i - 1])));
   return ys.at(-1);
 }
 function townTarget(p, t) {
   const m = TOWN_MODES[townMode];
   if (!m.value) return [158, 158, 158, 0];
   const v = m.value(p, t);
-  return v == null ? [158, 158, 158, 0.16] : [...m.color, shadeFor(v, m.bins)];
+  return v == null ? [158, 158, 158, 0.16] : shadeFor(v, m.bins, m.ramp).slice();
 }
 const townLayer = L.geoJSON(window.TOWNS || null, {
   interactive: false,
@@ -432,7 +435,7 @@ function renderRamp() {
   const box = document.getElementById("town-ramp");
   if (!m.bins) { box.innerHTML = ""; return; }
   const text = (i) => i === 0 ? "<" + m.fmt(m.bins[0]) : i === m.bins.length ? m.fmt(m.bins.at(-1)) + "+" : m.fmt(m.bins[i - 1]) + "–" + m.fmt(m.bins[i]);
-  box.innerHTML = BIN_OPACITY.map((o, i) => `<span><i style="background:rgba(${m.color},${o})"></i>${text(i)}</span>`).join("") +
+  box.innerHTML = m.ramp.map((c, i) => `<span><i style="background:rgba(${c})"></i>${text(i)}</span>`).join("") +
     `<em>${m.unit}</em>` +
     (townMode === "watts" ? "" : `<span class="nodata"><i></i>Not reported (town-run utility)</span>`);
 }
@@ -682,7 +685,7 @@ function drawFacts(t, moving) {
   const y = Math.min(yearOf(t), D.lastYear);
   put(el("year-label"), String(y));
   const kind = y <= D.lastActual ? "actual" : y === yearOf(NOW) ? "this year" : y <= D.lastOfficial ? "forecast" : "long-range forecast";
-  put(el("year-kind"), moving ? kind : `${monthOf(t)}, ${kind}`);
+  put(el("year-kind"), moving ? kind : `${monthOf(t).slice(0, 3)}, ${kind}`);
 
   const v = yearly(D.boston, t), vs = Math.round((v / D.boston[D.lastActual] - 1) * 100);
   put(el("demand-value"), `${million(v)} million MWh`);
@@ -705,13 +708,13 @@ function drawFacts(t, moving) {
 // town and bar chases what it should be at T, so nothing ever snaps.
 
 const slider = el("year");
-let goal = NOW, playing = false, frameId = 0, last = 0, panelDue = 0;
+let goal = NOW, untouched = true, playing = false, frameId = 0, last = 0, panelDue = 0;
 
 // Playback slows down around each story so there's time to read it.
 const pace = (t) => {
   let near = 0;
   for (const [at] of STORY) near = Math.max(near, Math.exp(-(((t - at - 0.3) / 0.55) ** 2)));
-  return 1.15 / (1 + 2.4 * near);               // years per second
+  return 2 / (1 + 2 * near);                    // years per second; about 30 seconds in all
 };
 
 // Move state `now` toward `want`; returns true while there's still ground to cover.
@@ -771,18 +774,20 @@ function moveTo(t) { goal = Math.min(Math.max(t, FIRST), END); slider.value = go
 function stop() { playing = false; el("play").textContent = "▶"; el("play").setAttribute("aria-label", "Play through the years"); }
 el("play").addEventListener("click", () => {
   if (playing) return stop();
-  if (goal >= END) { goal = FIRST; }
+  // Nearly all the solar went up before today, so the first play starts from 2010.
+  if (goal >= END || untouched) goal = FIRST;
+  untouched = false;
   playing = true;
   el("play").textContent = "❚❚"; el("play").setAttribute("aria-label", "Pause");
   wake();
 });
 slider.min = FIRST; slider.max = END; slider.step = 0.01;
-slider.addEventListener("input", () => { stop(); goal = Number(slider.value); wake(); });
+slider.addEventListener("input", () => { stop(); untouched = false; goal = Number(slider.value); wake(); });
 // Arrow keys move a whole year at a time.
 slider.addEventListener("keydown", (e) => {
   const by = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 5, PageDown: -5 }[e.key];
   if (!by) return;
-  e.preventDefault(); stop(); moveTo(goal + by);
+  e.preventDefault(); stop(); untouched = false; moveTo(goal + by);
 });
 // Year marks under the slider, lined up with the thumb.
 el("year-ticks").innerHTML = [2010, 2015, 2020, 2025, 2030, 2035, 2040, 2045].map((y) =>
