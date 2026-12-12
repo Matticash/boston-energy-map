@@ -25,7 +25,8 @@ window.EXTRA_SITES = [
     sources: [
       "https://www.cbsnews.com/boston/news/pilgrim-nuclear-power-plant-plymouth-massachusetts",
       "https://www.eia.gov/electricity/state/massachusetts/state_tables.php",
-      "https://en.wikipedia.org/wiki/Pilgrim_Nuclear_Power_Plant"
+      "https://holtecinternational.com/wp-content/uploads/2021/02/Pilgrim-License-Transfer-Application-Without-Enclosure-1P.pdf",
+      "https://holtecinternational.com/company/divisions/hdi/our-fleet/pilgrim/"
     ]
   },
   {
