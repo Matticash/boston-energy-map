@@ -800,6 +800,20 @@ slider.addEventListener("keydown", (e) => {
 el("year-ticks").innerHTML = [2010, 2015, 2020, 2025, 2030, 2035, 2040, 2045].map((y) =>
   `<span style="left:calc(8px + (100% - 16px) * ${(y - FIRST) / (END - FIRST)})">${y}</span>`).join("");
 
+// ---- The big question ---------------------------------------------------
+
+const question = el("question");
+for (const b of document.querySelectorAll("#ask, .ask-link")) b.addEventListener("click", () => {
+  stop();
+  question.showModal();
+  const body = question.querySelector(".question-body");
+  body.scrollTop = 0;
+  body.focus();
+});
+el("question-close").addEventListener("click", () => question.close());
+// The text fills the dialog, so a click on the dialog itself is a click outside it.
+question.addEventListener("click", (e) => { if (e.target === question) question.close(); });
+
 // ---- First view ---------------------------------------------------------
 
 // Center the study area in the part of the screen the panels leave free.
