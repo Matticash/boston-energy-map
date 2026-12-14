@@ -86,6 +86,20 @@ html, body {
 .totals .mw { font-weight: 600; text-align: right; min-width: 56px; }
 #nearby .more { font-size: 12px; color: var(--muted); margin: 6px 0 0; }
 
+#nearby .hint { font-size: 12px; font-weight: 600; color: #14695f; margin: 8px 0 0; }
+
+/* Shown while a clicked spot is held. Stays put while the text scrolls under it. */
+#pin-bar {
+  position: sticky; top: -16px; z-index: 1;
+  display: flex; justify-content: space-between; align-items: center;
+  margin: 0 -16px; padding: 8px 16px;
+  font-size: 12px; font-weight: 600; color: #14695f;
+  background: #eef6f2;
+}
+#pin-bar[hidden] { display: none; }
+#unpin { padding: 4px 8px; font: 600 12px "Inter", sans-serif; color: #14695f; background: #fff; border: 1px solid #bcd8cc; border-radius: 6px; cursor: pointer; }
+#unpin:focus-visible { outline: 2px solid #1f8a5b; outline-offset: 2px; }
+
 /* Badges on the map edge for sources outside the area. */
 .edge-badge { background: none; border: none; text-align: center; cursor: pointer; }
 .edge-badge span {
@@ -260,6 +274,7 @@ html, body {
 @media (max-width: 899px) {
   #panel { top: 8px; left: 8px; right: 8px; width: auto; max-width: none; max-height: 40vh; padding: 12px; }
   #panel .sub { display: none; }
+  #pin-bar { top: -12px; margin: 0 -12px; padding: 6px 12px; }
   #year-ticks span:nth-child(even) { display: none; }
   #dock { left: 8px; right: 8px; bottom: 20px; padding: 8px 12px 10px; }
   #dock .cols { grid-template-columns: 1fr; gap: 6px; }

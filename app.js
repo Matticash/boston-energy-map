@@ -528,12 +528,9 @@ function townHtml(p) {
   </div>`;
 }
 
-function renderPanel(inRange, outsideHit = [], town = null) {
-  if (inRange.length === 0 && outsideHit.length === 0 && !town) {
-    nearbyEl.innerHTML = '<p class="empty">Nothing in range.</p>';
-    return;
-  }
-  let html = town ? townHtml(town) : "";
+// `view` says how much to show: `limit` sites at most, with or without their notes and the town.
+function panelHtml(inRange, outsideHit, town, view) {
+  let html = town && view.town ? townHtml(town) : "";
   const outputNow = (s) => (stageAt(s, T) === "open" ? s.output ?? 0 : 0);
 
   for (const src of outsideHit) {
@@ -541,9 +538,9 @@ function renderPanel(inRange, outsideHit = [], town = null) {
       <div class="name">${esc(src.name)}</div>
       <div class="meta">${esc(typeOf(src.type).label)} · ${fmtMW(src.mw)} · online ${src.year}</div>
       <div class="meta energy">${fmtEnergy(src.mwh, src.mwhEst)}, enough for ${homes(src.mwh)}</div>
-      <div class="note">${esc(src.mwhLabel)}</div>
+      ${view.notes ? `<div class="note">${esc(src.mwhLabel)}</div>
       <div class="where">${esc(src.where)}</div>
-      <div class="note">${esc(src.note)}</div>
+      <div class="note">${esc(src.note)}</div>` : ""}
     </div>`;
   }
 
@@ -564,7 +561,7 @@ function renderPanel(inRange, outsideHit = [], town = null) {
     }
 
     // Class field sites first, then the biggest.
-    const top = [...inRange.filter((s) => s.fieldSite), ...inRange.filter((s) => !s.fieldSite)].slice(0, 5);
+    const top = [...inRange.filter((s) => s.fieldSite), ...inRange.filter((s) => !s.fieldSite)].slice(0, view.limit);
     html += top.map((s) => {
       const e = outputNow(s);
       const progress = s.progress ? `${s.progress.charAt(0).toUpperCase() + s.progress.slice(1)}, so this date could slip.` : "";
@@ -572,29 +569,102 @@ function renderPanel(inRange, outsideHit = [], town = null) {
       <div class="name">${esc(s.name)}${s.fieldSite ? ' <span class="tag">★ Class field site</span>' : ""}</div>
       <div class="meta">${typeOf(s.type).label} · ${fmtOut(s)} · ${esc(s.city)}, ${s.state} · ${fmtWhen(s)}</div>
       ${e > 0 ? `<div class="meta energy">${fmtEnergy(e, isEstimate(s))}, enough for ${homes(e)}</div>` : ""}
-      ${s.note || progress ? `<div class="note">${esc(s.note ?? progress)}${s.approx ? " (Location approximate.)" : ""}</div>` : ""}
+      ${view.notes && (s.note || progress) ? `<div class="note">${esc(s.note ?? progress)}${s.approx ? " (Location approximate.)" : ""}</div>` : ""}
     </div>`;
     }).join("");
     if (inRange.length > top.length) {
-      html += `<p class="more">+ ${inRange.length - top.length} smaller sites</p>`;
+      const n = inRange.length - top.length;
+      html += `<p class="more">+ ${n} more site${n > 1 ? "s" : ""}</p>`;
     }
   }
-  nearbyEl.innerHTML = html;
+  return html;
 }
 
-// Hover shows what's under the mouse. A click pins that spot, so the panel keeps
-// showing it while you move the year slider.
+const panelEl = document.getElementById("panel");
+let shortened = false;   // the spot under the mouse has more to say than fits
+let shownHtml = null;
+function show(html) { if (html !== shownHtml) nearbyEl.innerHTML = shownHtml = html; }
+
+// While the mouse is on the map you can't scroll the panel, so it shows a version that fits.
+// Once a spot is held (clicked, or the mouse is on the panel) it shows everything and scrolls.
+function renderPanel(inRange, outsideHit = [], town = null) {
+  shortened = false;
+  if (inRange.length === 0 && outsideHit.length === 0 && !town) return show('<p class="empty">Nothing in range.</p>');
+  const html = (view) => panelHtml(inRange, outsideHit, town, view);
+  if (pinned || reading) return show(html({ town: true, notes: true, limit: Infinity }));
+
+  const fits = () => panelEl.scrollHeight <= panelEl.clientHeight + 1;
+  show(html({ town: true, notes: true, limit: Infinity }));
+  if (!(inRange.length || outsideHit.length) || fits()) return;
+  shortened = true;
+  const hint = '<p class="hint">Click the spot, or move your mouse here, to read more.</p>';
+  for (const town of [true, false]) {
+    show(html({ town, notes: false, limit: Infinity }) + hint);
+    if (fits()) return;
+  }
+  for (let limit = inRange.length - 1; limit >= 0; limit--) {
+    show(html({ town: false, notes: false, limit }) + hint);
+    if (fits()) return;
+  }
+}
+
+// Hover shows what's under the mouse. A click pins that spot: the panel stays on it, whatever the
+// mouse or the year slider does, until you click somewhere else or close it.
 let hover = null, pinned = null;
+let reading = false;   // the mouse is on the panel, reading about the spot it just left
 function refreshPanel() {
-  const spot = hover || pinned;
+  const spot = pinned || hover;
   if (spot) return update(spot);
   map.removeLayer(cursor);
   markers.forEach((m) => setHot(m, false));
   renderPanel([], [], townAt(L.latLng(BOSTON)));   // nothing chosen yet: start with Boston
 }
-map.on("mousemove", (e) => { hover = e.latlng; refreshPanel(); });
-map.on("mouseout", () => { hover = null; refreshPanel(); });
-map.on("click", (e) => { pinned = e.latlng; refreshPanel(); });
+
+// On the way from a crowded spot to the panel the mouse crosses other sites. If it is heading for
+// the panel, hold the text still; if it stops on the map instead, show whatever is under it.
+let lastPoint = null, holdTimer = 0, holding = false;
+function headingForPanel(from, to) {
+  const dx = to.x - from.x, dy = to.y - from.y;
+  if (holding && Math.abs(dx) <= 1 && Math.abs(dy) <= 3) return true;   // a small wobble on the way
+  if (dx >= 0) return false;
+  const box = panelEl.getBoundingClientRect();
+  const y = to.y + (dy / dx) * (box.right - to.x);                      // where this path meets the panel's edge
+  return y > box.top - 60 && y < box.bottom + 60;
+}
+map.on("mousemove", (e) => {
+  const from = lastPoint;
+  lastPoint = e.containerPoint;
+  if (pinned) return;
+  clearTimeout(holdTimer);
+  holding = !reading && shortened && from !== null && headingForPanel(from, lastPoint);
+  const look = () => { holding = reading = false; hover = e.latlng; refreshPanel(); };
+  if (holding) holdTimer = setTimeout(look, 350); else look();
+});
+// The browser's own event, because Leaflet's "mouseout" doesn't always fire on the way to the panel.
+map.getContainer().addEventListener("mouseleave", (e) => {
+  clearTimeout(holdTimer);
+  holding = false; lastPoint = null;
+  if (pinned) return;
+  reading = shortened && hover !== null && panelEl.contains(e.relatedTarget);
+  if (!reading) hover = null;
+  refreshPanel();
+});
+
+const pinBar = document.getElementById("pin-bar");
+function pin(latlng) {
+  clearTimeout(holdTimer);
+  holding = reading = false; hover = null;
+  pinned = latlng;
+  pinBar.hidden = !latlng;
+  panelEl.scrollTop = 0;
+  refreshPanel();
+  // Bring the spot to the top if the panel is too short to show it all.
+  if (latlng && panelEl.scrollHeight > panelEl.clientHeight + 1)
+    panelEl.scrollTop += pinBar.getBoundingClientRect().top - panelEl.getBoundingClientRect().top;
+}
+map.on("click", (e) => pin(e.latlng));
+document.getElementById("unpin").addEventListener("click", () => pin(null));
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && pinned) pin(null); });
 // Re-check after zooming or panning, since the circle now covers a different patch of ground.
 map.on("zoomend moveend", () => refreshPanel());
 
