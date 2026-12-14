@@ -690,6 +690,7 @@ const GROUPS = [
 el("supply-bar").innerHTML = GROUPS.map(([k, c]) => `<i id="bar-${k}" style="background:${c}"></i>`).join("");
 el("supply-key").innerHTML = GROUPS.map(([, c, label]) => `<span><i style="background:${c}"></i>${label}</span>`).join("");
 
+const BASE = 2026;   // the year demand is compared with; its figure is ISO New England's forecast
 const put = (node, text) => { if (node.textContent !== text) node.textContent = text; };
 function drawFacts(t, moving) {
   const y = Math.min(yearOf(t), D.lastYear);
@@ -697,9 +698,9 @@ function drawFacts(t, moving) {
   const kind = y <= D.lastActual ? "actual" : y === yearOf(NOW) ? "this year" : y <= D.lastOfficial ? "forecast" : "long-range forecast";
   put(el("year-kind"), moving ? kind : `${monthOf(t).slice(0, 3)}, ${kind}`);
 
-  const v = yearly(D.boston, t), vs = Math.round((v / D.boston[D.lastActual] - 1) * 100);
+  const v = yearly(D.boston, t), vs = Math.round((v / D.boston[BASE] - 1) * 100);
   put(el("demand-value"), `${million(v)} million MWh`);
-  put(el("demand-change"), vs === 0 ? "level with 2025" : `${vs > 0 ? "+" : "−"}${Math.abs(vs)}% vs. 2025`);
+  put(el("demand-change"), y === BASE ? "this year" : vs === 0 ? `level with ${BASE}` : `${vs > 0 ? "+" : "−"}${Math.abs(vs)}% vs. ${BASE}`);
   const x = cx(t);
   el("year-line").setAttribute("x1", x); el("year-line").setAttribute("x2", x);
   el("year-dot").setAttribute("cx", x); el("year-dot").setAttribute("cy", cy(v));
