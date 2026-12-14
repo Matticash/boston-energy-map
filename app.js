@@ -204,6 +204,17 @@ function townSolar(town, t) {
 const townNewDemand = (town, year) =>
   ((D.maDrivers[year].ev + D.maDrivers[year].hp) * 1000 * town.pop) / D.maPopulation;
 
+// Home electricity per customer in Massachusetts, kWh a year: EIA Massachusetts electricity profile,
+// Table 8 (residential sales / residential customers). 2024 is the latest year.
+const HOME_KWH = { 2010: 8004, 2011: 7601, 2012: 7526, 2013: 7652, 2014: 7379, 2015: 7219, 2016: 7185, 2017: 6991,
+  2018: 7286, 2019: 6893, 2020: 7221, 2021: 7149, 2022: 6926, 2023: 6710, 2024: 6836 };
+// New EV and heat pump electricity per person, kWh a year (the forecast starts in 2026).
+const NEW_PER_PERSON = { 2025: 0, ...Object.fromEntries(Object.entries(D.maDrivers).map(([y, d]) => [y, ((d.ev + d.hp) * 1e6) / D.maPopulation])) };
+// A town's home use per person at a moment in time. Only 2024 is reported by town. Before that, every
+// town follows the statewide trend; after it, use holds at 2024 plus the EV and heat pump forecast.
+const homePerPerson = (p, t) => (p.homeMWh && p.pop
+  ? ((p.homeMWh * 1000) / p.pop) * (yearly(HOME_KWH, t) / HOME_KWH[2024]) + yearly(NEW_PER_PERSON, t) : null);
+
 const pct = (v) => (v >= 0.1 ? Math.round(v * 100) : (v * 100).toFixed(1)) + "%";
 // Five legend shades, light to dark, as [red, green, blue, opacity]. Solar runs from pale
 // yellow to burnt orange so a town visibly changes color as panels go up.
@@ -218,8 +229,8 @@ const TOWN_MODES = {
   },
   use: {
     label: "Home electricity use per person",
-    ramp: USE_RAMP, bins: [2000, 2500, 3000, 3500], unit: "kWh a year (2024)",
-    value: (p) => (p.homeMWh && p.pop ? (p.homeMWh * 1000) / p.pop : null),
+    ramp: USE_RAMP, bins: [2500, 3500, 4500, 6000], unit: "kWh a year (est.)",
+    value: homePerPerson,
     fmt: (b) => b.toLocaleString("en-US")
   },
   watts: {
@@ -522,6 +533,7 @@ function townHtml(p) {
     <div class="name">${esc(p.town)}</div>
     <div class="line">${useLine}</div>
     <div class="line">${solarLine}</div>
+    ${townMode === "use" ? `<div class="line">Home use per person in ${Math.min(yearOf(T), D.lastYear)}: about <b>${whole(Math.round(homePerPerson(p, T) / 10) * 10)} kWh</b> (est.).</div>` : ""}
     ${newLine}
     <div class="note">${ahead ? `${whole(s.systems)} small solar systems as of Jan 2025, grown at the state's forecast rate.` : `About ${whole(s.systems)} small solar systems.`}</div>
     ${utility}
