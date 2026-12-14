@@ -364,9 +364,12 @@ function dotLook(m) {
   };
 }
 
+// A class field site's star shows whenever its dot does, but fades more slowly so you can see it happen.
+const starGoal = (s, t) => { const g = goalOf(s, t); return { on: Math.max(g.fill, g.ring) }; };
+
 // Biggest first, so small dots draw on top and stay hoverable.
 const markers = sites.slice().sort((a, b) => (b.output ?? 0) - (a.output ?? 0)).map((site) => ({
-  site, hot: false, now: goalOf(site, T),
+  site, hot: false, now: goalOf(site, T), starNow: starGoal(site, T),
   marker: L.circleMarker([site.lat, site.lng], { interactive: false, radius: 0.01, opacity: 0, fillOpacity: 0 }).addTo(map),
   // Class field sites get a star beside their dot.
   star: site.fieldSite
@@ -378,7 +381,7 @@ const markers = sites.slice().sort((a, b) => (b.output ?? 0) - (a.output ?? 0)).
 }));
 function drawDot(m) {
   m.marker.setStyle(dotLook(m));
-  if (m.star) m.star.setOpacity(Math.max(m.now.fill, m.now.ring));
+  if (m.star) m.star.setOpacity(soft(m.starNow.on));
 }
 
 // Sources outside the map area: a badge on the edge pointing toward them,
@@ -739,7 +742,12 @@ function ease(now, want, k) {
 function draw(t, dt) {
   let busy = false;
   const k = dt === Infinity ? 1 : 1 - Math.exp(-dt / 210);
-  for (const m of markers) if (ease(m.now, goalOf(m.site, t), k)) { drawDot(m); busy = true; }
+  const ks = dt === Infinity ? 1 : 1 - Math.exp(-dt / 450);
+  for (const m of markers) {
+    const moved = ease(m.now, goalOf(m.site, t), k);
+    const faded = m.star && ease(m.starNow, starGoal(m.site, t), ks);
+    if (moved || faded) { drawDot(m); busy = true; }
+  }
   for (const o of outside) if (ease(o.now, goalOf(o.site, t), k)) { drawOutside(o); busy = true; }
   const kt = dt === Infinity ? 1 : 1 - Math.exp(-dt / 120);
   for (const s of townShapes) {

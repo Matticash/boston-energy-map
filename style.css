@@ -260,6 +260,7 @@ html, body {
 @media (max-width: 899px) {
   #panel { top: 8px; left: 8px; right: 8px; width: auto; max-width: none; max-height: 40vh; padding: 12px; }
   #panel .sub { display: none; }
+  #year-ticks span:nth-child(even) { display: none; }
   #dock { left: 8px; right: 8px; bottom: 20px; padding: 8px 12px 10px; }
   #dock .cols { grid-template-columns: 1fr; gap: 6px; }
   #dock .demand #demand-chart, #supply-key, #supply-text, #dock .context { display: none; }
