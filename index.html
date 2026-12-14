@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-  <link rel="stylesheet" href="style.css?v=21">
+  <link rel="stylesheet" href="style.css?v=20">
 </head>
 <body>
   <div id="map"></div>
@@ -17,7 +17,6 @@
   <aside id="panel">
     <h1>Boston Energy Map</h1>
     <p class="sub">Move your mouse over the map to see what's nearby. Click a spot to keep it on screen while you change the year.</p>
-    <button id="ask" type="button" class="ask">Can clean power keep up with Boston? <span>See the arguments</span></button>
     <label class="town-menu" for="town-mode">Town shading</label>
     <select id="town-mode"></select>
     <div id="town-ramp"></div>
@@ -59,54 +58,18 @@
         <div class="bar-track"><div id="supply-bar"></div></div>
         <div id="supply-key"></div>
         <p class="context">Natural gas still made 51% of New England's electricity in 2025.</p>
-        <button type="button" class="ask-link">So is that enough? See the arguments</button>
       </div>
     </div>
   </section>
 
-  <dialog id="question" aria-labelledby="question-title">
-    <button id="question-close" type="button" aria-label="Close">×</button>
-    <div class="question-body" tabindex="-1">
-      <p class="kicker">The big question</p>
-      <h2 id="question-title">Can clean power keep up with Boston's growing demand?</h2>
-      <p>Picture a January evening in Boston. The sun is gone before five, the wind is leaning on the windows, and somewhere outside a heat pump hums to keep the living room warm. An electric car sits plugged in on the driveway, quietly drinking. None of it feels like much. Now multiply it by an entire city.</p>
-      <p>Can clean power carry all of that? I built this map to find out. Greater Boston is expected to use about 9% more electricity in 2035 than it did in 2025, and 30% more by 2045. Most of that comes from electric cars and from heat pumps, which heat homes with electricity instead of gas or oil. I wanted a simple yes or no. I didn't get one.</p>
-      <p>Two quick things first. Boston shares one power grid with all of New England, so some of these numbers cover the whole region. And they're in megawatt-hours (MWh) a year. An average Massachusetts home uses about 7.</p>
-
-      <h3 class="yes">Yes, it can</h3>
-      <ul>
-        <li><b>On paper, the math works.</b> New England needs about 9.9 million more MWh a year by 2035. In 2026, two giants came to help: a power line carrying hydropower down from Québec, and Vineyard Wind, 62 turbines standing in the open ocean. Together they could bring 12.9 million. That's enough, with room to spare.</li>
-        <li><b>The hill keeps shrinking.</b> In 2024, the grid operator expected New England's demand to grow 17% in ten years. A year later, 11%. Now it's 9%. Each time they've looked again, the climb has been a little less steep.</li>
-      </ul>
-
-      <h3 class="no">No, it can't</h3>
-      <ul>
-        <li><b>We're resting a lot of weight on one beam.</b> About three quarters of that new power comes through a single line from Québec. It opened on January 16, 2026. Eight days later, in the dead of winter, it went quiet. Québec had limited its exports, and nothing came through from January 24 to 26. That makes me nervous.</li>
-        <li><b>The climb doesn't stop in 2035.</b> By 2045, New England could need 39 million more MWh than it did in 2025, about three times what those two giants can bring. If nothing else gets built, the clean sources on this map slip from covering 21% of demand at the end of 2026 to 16% in 2045. We'd fall behind just by standing still.</li>
-      </ul>
-
-      <h3 class="depends">It depends what "keep up" means</h3>
-      <ul>
-        <li><b>Is covering the growth enough?</b> Natural gas still made 51% of New England's electricity in 2025. More than half. We could cover every new car and heat pump with clean power and still have all of that gas burning underneath us.</li>
-        <li><b>Can Boston do it alone?</b> Not even close. The local sites on this map, plus the small solar that mostly sits on people's roofs, make about 2.1 million MWh a year. Greater Boston uses more than ten times that.</li>
-        <li><b>Is the power there when we need it?</b> Go back to that January evening. The heat pumps are humming, and every solar panel in the city is dark. A yearly total hides that completely. Batteries help, but a battery is a pantry, not a kitchen. It can only hand back what somebody already made.</li>
-        <li><b>Who has to live next to it?</b> This is the one I keep coming back to. Boston flips the switch, but the Seabrook nuclear plant sits on the New Hampshire coast, the power line cuts through Maine, and the turbines spin off Martha's Vineyard. We get the light. Somebody else gets the view.</li>
-      </ul>
-
-      <h3>So what do you think?</h3>
-      <p>I won't answer it for you. Close this, press play, and let the years roll by. Keep an eye on how much of New England's demand clean power really covers, then pick a side. And the next time you flip on a light in a dark room, think about how far that power had to travel to find you.</p>
-      <p class="fine">The comparisons of supply and demand are my own math, not an official forecast, and anything past 2035 is a rough guide. <a href="sources.html">Sources and methods</a></p>
-    </div>
-  </dialog>
-
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="data/demand.js?v=21"></script>
-  <script src="data/sites.js?v=21"></script>
-  <script src="data/generation.js?v=21"></script>
-  <script src="data/outside.js?v=21"></script>
-  <script src="data/extra.js?v=21"></script>
-  <script src="data/towns.js?v=21"></script>
-  <script src="data/field.js?v=21"></script>
-  <script src="app.js?v=21"></script>
+  <script src="data/demand.js?v=20"></script>
+  <script src="data/sites.js?v=20"></script>
+  <script src="data/generation.js?v=20"></script>
+  <script src="data/outside.js?v=20"></script>
+  <script src="data/extra.js?v=20"></script>
+  <script src="data/towns.js?v=20"></script>
+  <script src="data/field.js?v=20"></script>
+  <script src="app.js?v=20"></script>
 </body>
 </html>
